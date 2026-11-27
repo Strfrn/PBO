@@ -65,11 +65,11 @@ java mahlukhidup.Main
 =================================================
    DEMO PENERAPAN COLLECTION & EXCEPTION HANDLING
 =================================================
-Total spesimen terdaftar di katalog: 27
+Total spesimen terdaftar di katalog: 26
 
 >>> FITUR 1: HashMap<String, List<Integer>> Skor Vitalitas Spesimen <<<
 Daftar Skor & Rata-Rata Vitalitas/Kondisi Spesimen:
-- Kucing Persia          : Skor = [82, 85, 80]    | Rata-rata = 82.33
+- Lumba-lumba Hidung Botol : Skor = [91, 94, 90]    | Rata-rata = 91.67
 - Komodo Dragon          : Skor = [95, 90, 92]    | Rata-rata = 92.33
 - Elang Emas             : Skor = [88, 92, 96]    | Rata-rata = 92.00
 - Pohon Damar            : Skor = [75, 80, 78]    | Rata-rata = 77.67
@@ -90,14 +90,14 @@ Hasil: Ditemukan -> Komodo Dragon (Varanus komodoensis)
 Exception Tertangkap: Data makhluk hidup dengan nama "Kambing Gunung" tidak ditemukan dalam sistem!
 
 >>> FITUR 3: Antrian Medis Satwa (LinkedList FIFO) <<<
-  [+ Antrian] Kucing Persia masuk ke antrian pemeriksaan.
+  [+ Antrian] Lumba-lumba Hidung Botol masuk ke antrian pemeriksaan.
   [+ Antrian] Buaya Muara masuk ke antrian pemeriksaan.
   [+ Antrian] Elang Emas masuk ke antrian pemeriksaan.
 
 --- Memproses Antrian Pemeriksaan Medis (LinkedList FIFO) ---
-  1. Memeriksa Kucing Persia (Felis catus)
-     Berat: 4.5 kg | Makanan: KARNIVORA
-     Respons: Kucing Persia merespons rangsangan dengan menggerakkan telinga dan mengembangkan kumis untuk mendeteksi getaran.
+  1. Memeriksa Lumba-lumba Hidung Botol (Delphinus delphis)
+     Berat: 150.0 kg | Makanan: KARNIVORA
+     Respons: Lumba-lumba Hidung Botol merespons rangsangan dengan mengeluarkan suara klik dan siulan untuk berkomunikasi menggunakan ekolokasi.
   2. Memeriksa Buaya Muara (Crocodylus porosus)
      Berat: 450.0 kg | Makanan: KARNIVORA
      Respons: Buaya Muara merespons rangsangan dengan sensor tekanan di rahang yang sangat sensitif untuk mendeteksi getaran air dari mangsa.

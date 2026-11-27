@@ -60,6 +60,47 @@ public class PusatKonservasi {
         return dataMahlukHidup.get(nama);
     }
 
+    /**
+     * Pencarian fleksibel: mencari kecocokan persis, case-insensitive, atau substring pada nama & nama ilmiah.
+     * Melempar DataTidakDitemukanException jika tidak ada makhluk hidup yang cocok.
+     */
+    public MahlukHidup cariMahlukHidupFleksibel(String keyword) throws DataTidakDitemukanException {
+        if (keyword == null || keyword.trim().isEmpty()) {
+            throw new DataTidakDitemukanException("Kata kunci pencarian tidak boleh kosong!");
+        }
+        String clean = keyword.trim().toLowerCase();
+
+        // 1. Coba exact match di map
+        for (Map.Entry<String, MahlukHidup> entry : dataMahlukHidup.entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(clean)) {
+                return entry.getValue();
+            }
+        }
+
+        // 2. Coba cek nama ilmiah persis
+        for (MahlukHidup mh : dataMahlukHidup.values()) {
+            if (mh.getNamaIlmiah().equalsIgnoreCase(clean)) {
+                return mh;
+            }
+        }
+
+        // 3. Coba substring nama populer
+        for (Map.Entry<String, MahlukHidup> entry : dataMahlukHidup.entrySet()) {
+            if (entry.getKey().toLowerCase().contains(clean)) {
+                return entry.getValue();
+            }
+        }
+
+        // 4. Coba substring nama ilmiah
+        for (MahlukHidup mh : dataMahlukHidup.values()) {
+            if (mh.getNamaIlmiah().toLowerCase().contains(clean)) {
+                return mh;
+            }
+        }
+
+        throw new DataTidakDitemukanException("Data makhluk hidup dengan kata kunci \"" + keyword + "\" tidak ditemukan dalam sistem!");
+    }
+
     // =========================================================================
     // BAGIAN B: PENGELOLAAN METRIK DENGAN HashMap<String, List<Integer>>
     // (Menghitung rata-rata & mencari nilai rata-rata tertinggi)
@@ -173,5 +214,21 @@ public class PusatKonservasi {
 
     public String getNamaPusat() {
         return namaPusat;
+    }
+
+    public Map<String, MahlukHidup> getDataMahlukHidup() {
+        return Collections.unmodifiableMap(dataMahlukHidup);
+    }
+
+    public Map<String, List<Integer>> getRiwayatVitalitas() {
+        return Collections.unmodifiableMap(riwayatVitalitas);
+    }
+
+    public LinkedList<Hewan> getAntrianPemeriksaan() {
+        return antrianPemeriksaan;
+    }
+
+    public Map<String, List<MahlukHidup>> getZonaHabitat() {
+        return Collections.unmodifiableMap(zonaHabitat);
     }
 }
