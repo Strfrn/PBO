@@ -1,16 +1,16 @@
 package mahlukhidup.tumbuhan;
-import mahlukhidup.enums.tumbuhan.JenisStrobilus;
-import mahlukhidup.enums.tumbuhan.JenisPertumbuhan;
-import mahlukhidup.enums.tumbuhan.JenisReproduksiTumbuhan;
-import mahlukhidup.enums.tumbuhan.TingkatKebutuhan;
+
+import mahlukhidup.enums.JenisStrobilus;
+import mahlukhidup.enums.JenisReproduksiTumbuhan;
+import mahlukhidup.enums.TingkatKebutuhan;
+import mahlukhidup.enums.JenisPertumbuhan;
+
 import java.util.Set;
 
 public abstract class Gymnospermae extends Tumbuhan {
 
-    // Atribut
     private JenisStrobilus jenisStrobilus;
 
-    // Constructor
     public Gymnospermae(
             String nama,
             String namaIlmiah,

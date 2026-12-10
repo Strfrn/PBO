@@ -1,16 +1,16 @@
 package mahlukhidup.tumbuhan;
-import mahlukhidup.enums.tumbuhan.JenisKepingBiji;
-import mahlukhidup.enums.tumbuhan.JenisPertumbuhan;
-import mahlukhidup.enums.tumbuhan.JenisReproduksiTumbuhan;
-import mahlukhidup.enums.tumbuhan.TingkatKebutuhan;
+
+import mahlukhidup.enums.JenisKepingBiji;
+import mahlukhidup.enums.JenisReproduksiTumbuhan;
+import mahlukhidup.enums.TingkatKebutuhan;
+import mahlukhidup.enums.JenisPertumbuhan;
+
 import java.util.Set;
 
 public abstract class Angiospermae extends Tumbuhan {
 
-    // Atribut
     private JenisKepingBiji jenisKepingBiji;
 
-    // Constructor
     public Angiospermae(
             String nama,
             String namaIlmiah,

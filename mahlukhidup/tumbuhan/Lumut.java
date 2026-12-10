@@ -1,15 +1,15 @@
 package mahlukhidup.tumbuhan;
-import mahlukhidup.enums.tumbuhan.JenisPertumbuhan;
-import mahlukhidup.enums.tumbuhan.JenisReproduksiTumbuhan;
-import mahlukhidup.enums.tumbuhan.TingkatKebutuhan;
+
+import mahlukhidup.enums.JenisReproduksiTumbuhan;
+import mahlukhidup.enums.TingkatKebutuhan;
+import mahlukhidup.enums.JenisPertumbuhan;
+
 import java.util.Set;
 
 public abstract class Lumut extends Tumbuhan {
 
-    // Atribut
     private boolean memilikiPembuluhAngkut = false;
 
-    // Constructor
     public Lumut(
             String nama,
             String namaIlmiah,

@@ -1,0 +1,663 @@
+@startuml class-diagram
+!pragma layout smetana
+set separator none
+
+title UML Class Diagram - Sistem Hierarki & Konservasi Makhluk Hidup
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam nodesep 40
+skinparam ranksep 65
+skinparam dpi 150
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 11
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #334155
+    HeaderBackgroundColor #F1F5F9
+    FontColor #0F172A
+    AttributeFontSize 10
+    AttributeFontColor #1E293B
+}
+
+skinparam package {
+    BorderColor #64748B
+    FontColor #1E293B
+    BackgroundColor #F8FAFC
+}
+
+skinparam frame {
+    BorderColor #D97706
+    FontColor #92400E
+    BackgroundColor #FFFBEB
+}
+
+' =========================================================
+' JDK REFERENCE: java.lang
+' =========================================================
+package "java.lang" #F1F5F9 {
+    class Exception
+}
+
+' =========================================================
+' DOMAIN INTI: mahlukhidup
+' =========================================================
+package "mahlukhidup" #F8FAFC {
+
+    class Main {
+        + {static} main(args: String[]) : void
+    }
+
+    note left of Main
+      Menginstansiasi seluruh 15 class konkret Hewan
+      dan 12 class konkret Tumbuhan di dalam main().
+    end note
+
+    class PusatKonservasi {
+        - namaPusat : String
+        - dataMahlukHidup : Map<String, MahlukHidup>
+        - riwayatVitalitas : Map<String, List<Integer>>
+        - antrianPemeriksaan : LinkedList<Hewan>
+        - zonaHabitat : Map<String, List<MahlukHidup>>
+        --
+        + PusatKonservasi(namaPusat: String)
+        + daftarkan(mh: MahlukHidup) : void
+        + cariMahlukHidup(nama: String) : MahlukHidup
+        + catatVitalitas(nama: String, skor: Integer...) : void
+        + hitungRataRataVitalitas(nama: String) : double
+        + tampilkanSemuaRataRata() : void
+        + tampilkanVitalitasTertinggi() : void
+        + tambahAntrianMedis(hewan: Hewan) : void
+        + prosesAntrianMedis() : void
+        + tampilkanZonaHabitat() : void
+        + getTotalSpesiesTerdaftar() : int
+        + getNamaPusat() : String
+    }
+
+    class DataTidakDitemukanException {
+        + DataTidakDitemukanException(pesan: String)
+    }
+
+    abstract class MahlukHidup {
+        - nama : String
+        - namaIlmiah : String
+        - usia : double
+        - berat : double
+        - habitat : Set<String>
+        - masihHidup : boolean
+        --
+        + MahlukHidup(nama: String, namaIlmiah: String,\n    usia: double, berat: double, habitat: Set<String>)
+        + {abstract} tumbuh() : void
+        + {abstract} berkembangBiak() : void
+        + {abstract} bernapas() : void
+        + {abstract} meresponsRangsangan() : void
+        + mati() : void
+        + tambahUsia(tahun: double) : void
+        + tambahHabitat(habitatBaru: String) : void
+        + hapusHabitat(habitatLama: String) : void
+        + adaHabitat(habitatCari: String) : boolean
+        .. Getters & Setters ..
+        + getNama() : String
+        + getNamaIlmiah() : String
+        + getUsia() : double
+        + getBerat() : double
+        + getHabitat() : Set<String>
+        + isMasihHidup() : boolean
+        + setNama(nama: String) : void
+        + setBerat(berat: double) : void
+        + setHabitat(habitat: Set<String>) : void
+    }
+}
+
+' =========================================================
+' PACKAGE ENUM: mahlukhidup.enums
+' =========================================================
+package "mahlukhidup.enums" #FEFCE8 {
+
+    frame "Enum Tumbuhan" {
+        enum JenisReproduksiTumbuhan {
+            GENERATIF
+            VEGETATIF
+            KEDUANYA
+        }
+
+        enum TingkatKebutuhan {
+            RENDAH
+            SEDANG
+            TINGGI
+        }
+
+        enum JenisPertumbuhan {
+            PRIMER
+            SEKUNDER
+        }
+
+        enum JenisKepingBiji {
+            MONOKOTIL
+            DIKOTIL
+        }
+
+        enum JenisStrobilus {
+            JANTAN
+            BETINA
+            JANTAN_DAN_BETINA
+        }
+    }
+
+    frame "Enum Hewan" {
+        enum JenisMakanan {
+            HERBIVORA
+            KARNIVORA
+            OMNIVORA
+        }
+
+        enum JenisReproduksi {
+            OVIPAR
+            VIVIPAR
+            OVOVIVIPAR
+        }
+    }
+}
+
+' =========================================================
+' DOMAIN TUMBUHAN: mahlukhidup.tumbuhan
+' =========================================================
+package "mahlukhidup.tumbuhan" #F0FDF4 {
+
+    abstract class Tumbuhan {
+        - jenisReproduksi : JenisReproduksiTumbuhan
+        - kebutuhanAir : TingkatKebutuhan
+        - kebutuhanCahaya : TingkatKebutuhan
+        - jenisPertumbuhan : JenisPertumbuhan
+        --
+        + Tumbuhan(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisReproduksi: JenisReproduksiTumbuhan,\n    kebutuhanAir: TingkatKebutuhan,\n    kebutuhanCahaya: TingkatKebutuhan,\n    jenisPertumbuhan: JenisPertumbuhan)
+        + {abstract} fotosintesis() : void
+        + {abstract} menyerapAir() : void
+        + {abstract} menyerapNutrisi() : void
+        .. Getters & Setters ..
+        + getJenisReproduksi() : JenisReproduksiTumbuhan
+        + getKebutuhanAir() : TingkatKebutuhan
+        + getKebutuhanCahaya() : TingkatKebutuhan
+        + getJenisPertumbuhan() : JenisPertumbuhan
+        + setJenisReproduksi(jenisReproduksi: JenisReproduksiTumbuhan) : void
+        + setKebutuhanAir(kebutuhanAir: TingkatKebutuhan) : void
+        + setKebutuhanCahaya(kebutuhanCahaya: TingkatKebutuhan) : void
+        + setJenisPertumbuhan(jenisPertumbuhan: JenisPertumbuhan) : void
+    }
+
+    abstract class Angiospermae {
+        - jenisKepingBiji : JenisKepingBiji
+        --
+        + Angiospermae(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisReproduksi: JenisReproduksiTumbuhan,\n    kebutuhanAir: TingkatKebutuhan,\n    kebutuhanCahaya: TingkatKebutuhan,\n    jenisPertumbuhan: JenisPertumbuhan,\n    jenisKepingBiji: JenisKepingBiji)
+        .. Getters & Setters ..
+        + getJenisKepingBiji() : JenisKepingBiji
+        + setJenisKepingBiji(jenisKepingBiji: JenisKepingBiji) : void
+    }
+
+    abstract class Gymnospermae {
+        - jenisStrobilus : JenisStrobilus
+        --
+        + Gymnospermae(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisReproduksi: JenisReproduksiTumbuhan,\n    kebutuhanAir: TingkatKebutuhan,\n    kebutuhanCahaya: TingkatKebutuhan,\n    jenisPertumbuhan: JenisPertumbuhan,\n    jenisStrobilus: JenisStrobilus)
+        .. Getters & Setters ..
+        + getJenisStrobilus() : JenisStrobilus
+        + setJenisStrobilus(jenisStrobilus: JenisStrobilus) : void
+    }
+
+    abstract class Lumut {
+        - memilikiPembuluhAngkut : boolean = false
+        --
+        + Lumut(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisReproduksi: JenisReproduksiTumbuhan,\n    kebutuhanAir: TingkatKebutuhan,\n    kebutuhanCahaya: TingkatKebutuhan,\n    jenisPertumbuhan: JenisPertumbuhan)
+        .. Getters ..
+        + isMemilikiPembuluhAngkut() : boolean
+    }
+
+    abstract class Paku {
+        + Paku(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisReproduksi: JenisReproduksiTumbuhan,\n    kebutuhanAir: TingkatKebutuhan,\n    kebutuhanCahaya: TingkatKebutuhan,\n    jenisPertumbuhan: JenisPertumbuhan)
+    }
+
+    package "mahlukhidup.tumbuhan.angiospermae" #FFFFFF {
+        class Mangga {
+            + Mangga(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class Mawar {
+            + Mawar(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class Padi {
+            + Padi(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+    }
+
+    package "mahlukhidup.tumbuhan.gymnospermae" #FFFFFF {
+        class Damar {
+            + Damar(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class PakisHaji {
+            + PakisHaji(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class Pinus {
+            + Pinus(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+    }
+
+    package "mahlukhidup.tumbuhan.lumut" #FFFFFF {
+        class LumutDaun {
+            + LumutDaun(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class LumutHati {
+            + LumutHati(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class LumutTanduk {
+            + LumutTanduk(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+    }
+
+    package "mahlukhidup.tumbuhan.paku" #FFFFFF {
+        class PakuSarangBurung {
+            + PakuSarangBurung(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class SemanggiAir {
+            + SemanggiAir(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+
+        class SupliranAir {
+            + SupliranAir(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + fotosintesis() : void
+            + menyerapAir() : void
+            + menyerapNutrisi() : void
+        }
+    }
+}
+
+' =========================================================
+' DOMAIN HEWAN: mahlukhidup.hewan
+' =========================================================
+package "mahlukhidup.hewan" #EFF6FF {
+
+    abstract class Hewan {
+        - jenisMakanan : JenisMakanan
+        - jenisReproduksi : JenisReproduksi
+        --
+        + Hewan(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisMakanan: JenisMakanan, jenisReproduksi: JenisReproduksi)
+        + {abstract} makan() : void
+        + {abstract} bergerak() : void
+        .. Getters & Setters ..
+        + getJenisMakanan() : JenisMakanan
+        + getJenisReproduksi() : JenisReproduksi
+        + setJenisMakanan(jenisMakanan: JenisMakanan) : void
+        + setJenisReproduksi(jenisReproduksi: JenisReproduksi) : void
+    }
+
+    abstract class Mamalia {
+        + Mamalia(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisMakanan: JenisMakanan, jenisReproduksi: JenisReproduksi)
+        + {abstract} menyusuiAnak() : void
+    }
+
+    abstract class Aves {
+        - kemampuanTerbang : boolean
+        --
+        + Aves(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisMakanan: JenisMakanan, jenisReproduksi: JenisReproduksi,\n    kemampuanTerbang: boolean)
+        .. Getters & Setters ..
+        + isKemampuanTerbang() : boolean
+        + setKemampuanTerbang(kemampuanTerbang: boolean) : void
+    }
+
+    abstract class Reptilia {
+        + Reptilia(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisMakanan: JenisMakanan, jenisReproduksi: JenisReproduksi)
+        + {abstract} bergantiKulit() : void
+    }
+
+    abstract class Amfibi {
+        + Amfibi(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisMakanan: JenisMakanan, jenisReproduksi: JenisReproduksi)
+    }
+
+    abstract class Pisces {
+        + Pisces(nama: String, namaIlmiah: String, usia: double,\n    berat: double, habitat: Set<String>,\n    jenisMakanan: JenisMakanan, jenisReproduksi: JenisReproduksi)
+    }
+
+    package "mahlukhidup.hewan.mamalia" #FFFFFF {
+        class Kucing {
+            + Kucing(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+            + menyusuiAnak() : void
+        }
+
+        class LumbaLumba {
+            + LumbaLumba(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+            + menyusuiAnak() : void
+        }
+
+        class Kelelawar {
+            + Kelelawar(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+            + menyusuiAnak() : void
+        }
+    }
+
+    package "mahlukhidup.hewan.aves" #FFFFFF {
+        class Elang {
+            + Elang(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+
+        class Merpati {
+            + Merpati(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+
+        class Penguin {
+            + Penguin(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+    }
+
+    package "mahlukhidup.hewan.reptilia" #FFFFFF {
+        class BuayaMuara {
+            + BuayaMuara(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+            + bergantiKulit() : void
+        }
+
+        class KobraKing {
+            + KobraKing(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+            + bergantiKulit() : void
+        }
+
+        class Komodo {
+            + Komodo(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+            + bergantiKulit() : void
+        }
+    }
+
+    package "mahlukhidup.hewan.amfibi" #FFFFFF {
+        class Axolotl {
+            + Axolotl(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+
+        class KatakPohon {
+            + KatakPohon(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+
+        class Salamander {
+            + Salamander(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+    }
+
+    package "mahlukhidup.hewan.pisces" #FFFFFF {
+        class IkanArwana {
+            + IkanArwana(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+
+        class IkanHiu {
+            + IkanHiu(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+
+        class IkanNemo {
+            + IkanNemo(nama: String)
+            + tumbuh() : void
+            + berkembangBiak() : void
+            + bernapas() : void
+            + meresponsRangsangan() : void
+            + makan() : void
+            + bergerak() : void
+        }
+    }
+}
+
+' =========================================================
+' RELASI INHERITANCE (GENERALIZATION)
+' =========================================================
+Exception <|-- DataTidakDitemukanException
+
+MahlukHidup <|-- Tumbuhan
+MahlukHidup <|-- Hewan
+
+' Subclass Tumbuhan
+Tumbuhan <|-- Angiospermae
+Tumbuhan <|-- Gymnospermae
+Tumbuhan <|-- Lumut
+Tumbuhan <|-- Paku
+
+Angiospermae <|-- Mangga
+Angiospermae <|-- Mawar
+Angiospermae <|-- Padi
+
+Gymnospermae <|-- Damar
+Gymnospermae <|-- PakisHaji
+Gymnospermae <|-- Pinus
+
+Lumut <|-- LumutDaun
+Lumut <|-- LumutHati
+Lumut <|-- LumutTanduk
+
+Paku <|-- PakuSarangBurung
+Paku <|-- SemanggiAir
+Paku <|-- SupliranAir
+
+' Subclass Hewan
+Hewan <|-- Mamalia
+Hewan <|-- Aves
+Hewan <|-- Reptilia
+Hewan <|-- Amfibi
+Hewan <|-- Pisces
+
+Mamalia <|-- Kucing
+Mamalia <|-- LumbaLumba
+Mamalia <|-- Kelelawar
+
+Aves <|-- Elang
+Aves <|-- Merpati
+Aves <|-- Penguin
+
+Reptilia <|-- BuayaMuara
+Reptilia <|-- KobraKing
+Reptilia <|-- Komodo
+
+Amfibi <|-- Axolotl
+Amfibi <|-- KatakPohon
+Amfibi <|-- Salamander
+
+Pisces <|-- IkanArwana
+Pisces <|-- IkanHiu
+Pisces <|-- IkanNemo
+
+' =========================================================
+' RELASI AGGREGATION, ASSOCIATION, DAN DEPENDENCY
+' =========================================================
+' PusatKonservasi mengelola koleksi MahlukHidup & antrian Hewan
+PusatKonservasi o--> "0..*" MahlukHidup : dataMahlukHidup,\nzonaHabitat
+PusatKonservasi o--> "0..*" Hewan : antrianPemeriksaan
+PusatKonservasi ..> DataTidakDitemukanException : <<throws>>
+
+' Relasi Asosiasi ke Enum Tumbuhan
+Tumbuhan --> "1" JenisReproduksiTumbuhan : jenisReproduksi
+Tumbuhan --> "1" TingkatKebutuhan : kebutuhanAir
+Tumbuhan --> "1" TingkatKebutuhan : kebutuhanCahaya
+Tumbuhan --> "1" JenisPertumbuhan : jenisPertumbuhan
+Angiospermae --> "1" JenisKepingBiji : jenisKepingBiji
+Gymnospermae --> "1" JenisStrobilus : jenisStrobilus
+
+' Relasi Asosiasi ke Enum Hewan
+Hewan --> "1" JenisMakanan : jenisMakanan
+Hewan --> "1" JenisReproduksi : jenisReproduksi
+
+' Dependency dari Main
+Main ..> PusatKonservasi : <<create>>
+Main ..> DataTidakDitemukanException : <<catch>>
+Main ..> MahlukHidup : <<use>>
+Main ..> Tumbuhan : <<use>>
+Main ..> Hewan : <<use>>
+
+' Layout hint agar posisi package sejajar: Tumbuhan (kiri) - Enums (tengah) - Hewan (kanan)
+SupliranAir -[hidden]right-> JenisReproduksiTumbuhan
+JenisReproduksi -[hidden]right-> Kucing
+
+@enduml

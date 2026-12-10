@@ -1,16 +1,12 @@
 package mahlukhidup.hewan;
 
-import mahlukhidup.enums.hewan.JenisHabitat;
-import mahlukhidup.enums.hewan.JenisMakanan;
-import mahlukhidup.enums.hewan.JenisReproduksi;
+import mahlukhidup.enums.JenisMakanan;
+import mahlukhidup.enums.JenisReproduksi;
+
 import java.util.Set;
 
 public abstract class Pisces extends Hewan {
 
-    // Atribut
-    private JenisHabitat jenisHabitatAir;
-
-    // Constructor
     public Pisces(
             String nama,
             String namaIlmiah,
@@ -18,29 +14,8 @@ public abstract class Pisces extends Hewan {
             double berat,
             Set<String> habitat,
             JenisMakanan jenisMakanan,
-            JenisReproduksi jenisReproduksi,
-            JenisHabitat jenisHabitatAir
+            JenisReproduksi jenisReproduksi
     ) {
-        super(
-                nama,
-                namaIlmiah,
-                usia,
-                berat,
-                habitat,
-                jenisMakanan,
-                jenisReproduksi
-        );
-
-        this.jenisHabitatAir = jenisHabitatAir;
-    }
-
-    // Getter
-    public JenisHabitat getJenisHabitatAir() {
-        return jenisHabitatAir;
-    }
-
-    // Setter
-    public void setJenisHabitatAir(JenisHabitat jenisHabitatAir) {
-        this.jenisHabitatAir = jenisHabitatAir;
+        super(nama, namaIlmiah, usia, berat, habitat, jenisMakanan, jenisReproduksi);
     }
 }

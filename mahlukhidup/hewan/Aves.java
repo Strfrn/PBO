@@ -1,15 +1,14 @@
 package mahlukhidup.hewan;
 
+import mahlukhidup.enums.JenisMakanan;
+import mahlukhidup.enums.JenisReproduksi;
+
 import java.util.Set;
-import mahlukhidup.enums.hewan.JenisMakanan;
-import mahlukhidup.enums.hewan.JenisReproduksi;
 
 public abstract class Aves extends Hewan {
 
-    // Atribut
     private boolean kemampuanTerbang;
 
-    // Constructor
     public Aves(
             String nama,
             String namaIlmiah,
@@ -18,16 +17,9 @@ public abstract class Aves extends Hewan {
             Set<String> habitat,
             JenisMakanan jenisMakanan,
             JenisReproduksi jenisReproduksi,
-            boolean kemampuanTerbang) {
-        super(
-                nama,
-                namaIlmiah,
-                usia,
-                berat,
-                habitat,
-                jenisMakanan,
-                jenisReproduksi);
-
+            boolean kemampuanTerbang
+    ) {
+        super(nama, namaIlmiah, usia, berat, habitat, jenisMakanan, jenisReproduksi);
         this.kemampuanTerbang = kemampuanTerbang;
     }
 
@@ -40,7 +32,4 @@ public abstract class Aves extends Hewan {
     public void setKemampuanTerbang(boolean kemampuanTerbang) {
         this.kemampuanTerbang = kemampuanTerbang;
     }
-
 }
-
-    

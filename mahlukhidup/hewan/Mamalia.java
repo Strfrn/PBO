@@ -1,13 +1,11 @@
 package mahlukhidup.hewan;
 
+import mahlukhidup.enums.JenisMakanan;
+import mahlukhidup.enums.JenisReproduksi;
+
 import java.util.Set;
-import mahlukhidup.enums.hewan.JenisMakanan;
-import mahlukhidup.enums.hewan.JenisReproduksi;
-import mahlukhidup.enums.hewan.JenisGigi;
 
 public abstract class Mamalia extends Hewan {
-
-    private JenisGigi jenisGigi;
 
     public Mamalia(
             String nama,
@@ -16,28 +14,10 @@ public abstract class Mamalia extends Hewan {
             double berat,
             Set<String> habitat,
             JenisMakanan jenisMakanan,
-            JenisReproduksi jenisReproduksi,
-            JenisGigi jenisGigi) {
-        super(
-                nama,
-                namaIlmiah,
-                usia,
-                berat,
-                habitat,
-                jenisMakanan,
-                jenisReproduksi);
-
-        this.jenisGigi = jenisGigi;
+            JenisReproduksi jenisReproduksi
+    ) {
+        super(nama, namaIlmiah, usia, berat, habitat, jenisMakanan, jenisReproduksi);
     }
 
     public abstract void menyusuiAnak();
-
-    public JenisGigi getJenisGigi() {
-        return jenisGigi;
-    }
-
-    public void setJenisGigi(JenisGigi jenisGigi) {
-        this.jenisGigi = jenisGigi;
-    }
-
 }
