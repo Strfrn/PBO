@@ -30,7 +30,7 @@ public class BookSpreadPanel extends JPanel {
      * Daftar pembatas buku (bookmark ribbon tabs) di sisi kanan buku.
      */
     public enum BookmarkTab {
-        SEMUA("Semua", BookTheme.ACCENT_SEMUA),
+        SEMUA("Semua", BookTheme.ACCENT_POP),
         HEWAN("Hewan", BookTheme.ACCENT_HEWAN),
         TUMBUHAN("Tumbuhan", BookTheme.ACCENT_TUMBUHAN),
         HABITAT("Habitat", BookTheme.ACCENT_HABITAT);

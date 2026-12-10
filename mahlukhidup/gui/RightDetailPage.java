@@ -146,13 +146,13 @@ public class RightDetailPage extends JPanel {
 
         heroLeft.add(Box.createVerticalStrut(7));
 
-        JPanel goldRule = new JPanel();
-        goldRule.setOpaque(true);
-        goldRule.setBackground(BookTheme.GOLD_FOIL);
-        goldRule.setPreferredSize(new Dimension(44, 2));
-        goldRule.setMaximumSize(new Dimension(44, 2));
-        goldRule.setAlignmentX(Component.LEFT_ALIGNMENT);
-        heroLeft.add(goldRule);
+        JPanel accentRule = new JPanel();
+        accentRule.setOpaque(true);
+        accentRule.setBackground(BookTheme.ACCENT_POP);
+        accentRule.setPreferredSize(new Dimension(44, 2));
+        accentRule.setMaximumSize(new Dimension(44, 2));
+        accentRule.setAlignmentX(Component.LEFT_ALIGNMENT);
+        heroLeft.add(accentRule);
 
         photoPanel = new MountedPhotoPanel();
 
@@ -303,7 +303,7 @@ public class RightDetailPage extends JPanel {
         String hasil = OutputCapture.tangkap(aksi);
         catatanTextArea.setText(hasil.isEmpty() ? "(Tidak ada catatan output)" : hasil);
 
-        journalPanel.setAccent(currentAccent);
+        journalPanel.setAccent(BookTheme.ACCENT_POP);
         updateWrapWidths();
         journalPanel.invalidate();
         contentPanel.revalidate();
@@ -436,7 +436,7 @@ public class RightDetailPage extends JPanel {
                 if (active || hover) {
                     Graphics2D g2 = (Graphics2D) g.create();
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g2.setColor(active ? currentAccent : new Color(0x8C, 0x7B, 0x6B, 140));
+                    g2.setColor(active ? BookTheme.ACCENT_POP : new Color(0x8C, 0x7B, 0x6B, 140));
                     int lineH = active ? 2 : 1;
                     g2.fillRect(0, getHeight() - lineH, getWidth(), lineH);
                     g2.dispose();
@@ -463,7 +463,7 @@ public class RightDetailPage extends JPanel {
             JButton tab = entry.getValue();
             tab.putClientProperty("activeTab", isActive);
             tab.setFont(isActive ? BookTheme.FONT_BODY_BOLD : BookTheme.FONT_BODY);
-            tab.setForeground(isActive ? currentAccent : BookTheme.INK_SECONDARY);
+            tab.setForeground(isActive ? BookTheme.ACCENT_POP : BookTheme.INK_SECONDARY);
             tab.revalidate();
             tab.repaint();
         }
@@ -648,7 +648,7 @@ public class RightDetailPage extends JPanel {
      * Panel catatan lapangan bergaris tipis ala buku catatan naturalis dengan tanda kutip dekoratif.
      */
     private static final class RuledJournalPanel extends JPanel {
-        private Color accent = BookTheme.ACCENT_HEWAN;
+        private Color accent = BookTheme.ACCENT_POP;
 
         RuledJournalPanel() {
             super(new BorderLayout());
@@ -674,7 +674,7 @@ public class RightDetailPage extends JPanel {
 
             // Tanda kutip pembuka dekoratif besar & lembut
             g2.setFont(new Font("Georgia", Font.BOLD, 42));
-            g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 42));
+            g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 58));
             g2.drawString("\u201c", 2, 34);
 
             // Garis catatan tipis selaras tinggi baris FONT_JOURNAL

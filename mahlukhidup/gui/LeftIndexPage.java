@@ -118,7 +118,7 @@ public class LeftIndexPage extends JPanel {
 
         northPanel.add(Box.createVerticalStrut(4));
 
-        var ornament = BookTheme.createOrnamentalDivider(BookTheme.GOLD_FOIL);
+        var ornament = BookTheme.createOrnamentalDivider(BookTheme.ACCENT_POP);
         ornament.setAlignmentX(Component.CENTER_ALIGNMENT);
         northPanel.add(ornament);
 
@@ -156,7 +156,7 @@ public class LeftIndexPage extends JPanel {
         ));
         searchField.addActionListener(e -> jalankanPencarian());
 
-        JButton searchBtn = BookTheme.createActionButton("Cari", BookTheme.ACCENT_SEMUA, true);
+        JButton searchBtn = BookTheme.createActionButton("Cari", BookTheme.ACCENT_POP, true);
         searchBtn.setFont(BookTheme.FONT_SMALL);
         searchBtn.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
         searchBtn.addActionListener(e -> jalankanPencarian());
@@ -606,6 +606,7 @@ public class LeftIndexPage extends JPanel {
         private static final Font FONT_SCI = new Font("Georgia", Font.ITALIC, 11);
         private static final Font FONT_GROUP = new Font("Segoe UI", Font.PLAIN, 10);
         private static final Font FONT_NUM = new Font("Georgia", Font.ITALIC, 12);
+        private static final Font FONT_NUM_SELECTED = new Font("Georgia", Font.BOLD | Font.ITALIC, 12);
 
         private MahlukHidup value;
         private int rowIndex;
@@ -660,7 +661,8 @@ public class LeftIndexPage extends JPanel {
 
             int textX = 45;
             String pageStr = String.format("%02d", rowIndex + 1);
-            g2.setFont(FONT_NUM);
+            Font numFont = selected ? FONT_NUM_SELECTED : FONT_NUM;
+            g2.setFont(numFont);
             FontMetrics numFm = g2.getFontMetrics();
             int numW = numFm.stringWidth(pageStr);
             int numX = w - 12 - numW;
@@ -678,8 +680,8 @@ public class LeftIndexPage extends JPanel {
 
             drawDottedLeader(g2, textX + nameW + 7, numX - 8, line1Y);
 
-            g2.setFont(FONT_NUM);
-            g2.setColor(selected ? accent : BookTheme.INK_MUTED);
+            g2.setFont(numFont);
+            g2.setColor(selected ? BookTheme.ACCENT_POP : BookTheme.INK_MUTED);
             g2.drawString(pageStr, numX, line1Y);
 
             // Baris 2: Nama Ilmiah + Kelompok Inline
@@ -774,7 +776,7 @@ public class LeftIndexPage extends JPanel {
             drawDottedLeader(g2, textX + labelW + 7, cntX - 8, baseY);
 
             g2.setFont(fontCount);
-            g2.setColor(BookTheme.ACCENT_HABITAT);
+            g2.setColor(selected ? BookTheme.ACCENT_POP : BookTheme.ACCENT_HABITAT);
             g2.drawString(countStr, cntX, baseY);
 
             g2.dispose();

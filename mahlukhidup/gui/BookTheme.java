@@ -50,6 +50,8 @@ public final class BookTheme {
 
     // Accents
     public static final Color ACCENT_SEMUA = new Color(0x7B, 0x3F, 0x2B);
+    public static final Color ACCENT_POP = new Color(0xA6, 0x34, 0x46);
+    public static final Color ACCENT_POP_SOFT = new Color(0xF6, 0xE6, 0xE9);
     public static final Color ACCENT_HEWAN = new Color(0x2B, 0x5B, 0x75);
     public static final Color ACCENT_HEWAN_SOFT = new Color(0xE3, 0xEE, 0xF4);
     public static final Color ACCENT_TUMBUHAN = new Color(0x2E, 0x6B, 0x4E);
