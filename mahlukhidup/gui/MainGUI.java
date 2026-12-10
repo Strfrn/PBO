@@ -51,6 +51,9 @@ public final class MainGUI {
 
         final BookSpreadPanel[] spreadRef = new BookSpreadPanel[1];
         final LeftIndexPage[] leftRef = new LeftIndexPage[1];
+        final MahlukHidup[] lastSpecies = {null};
+        final int[] lastPage = {-1};
+        final BookSpreadPanel.BookmarkTab[] lastTab = {BookSpreadPanel.BookmarkTab.SEMUA};
 
         RightDetailPage rightPage = new RightDetailPage(habitat -> {
             if (spreadRef[0] != null && leftRef[0] != null) {
@@ -59,7 +62,27 @@ public final class MainGUI {
             }
         });
 
-        LeftIndexPage leftPage = new LeftIndexPage(semuaSpesies, pusat, rightPage::tampilkanSpesies);
+        LeftIndexPage leftPage = new LeftIndexPage(semuaSpesies, pusat, (mh, pageNum) -> {
+            if (mh == null) {
+                return;
+            }
+            BookSpreadPanel.BookmarkTab curTab = (spreadRef[0] != null)
+                    ? spreadRef[0].getActiveTab()
+                    : BookSpreadPanel.BookmarkTab.SEMUA;
+
+            if (spreadRef[0] == null || lastSpecies[0] == null || lastSpecies[0] == mh) {
+                rightPage.tampilkanSpesies(mh, pageNum);
+            } else {
+                boolean forward = (curTab != lastTab[0])
+                        ? (curTab.ordinal() >= lastTab[0].ordinal())
+                        : (pageNum >= lastPage[0]);
+                spreadRef[0].animatePageTurn(forward, () -> rightPage.tampilkanSpesies(mh, pageNum));
+            }
+
+            lastSpecies[0] = mh;
+            lastPage[0] = pageNum;
+            lastTab[0] = curTab;
+        });
         leftRef[0] = leftPage;
 
         BookSpreadPanel bookSpread = new BookSpreadPanel(

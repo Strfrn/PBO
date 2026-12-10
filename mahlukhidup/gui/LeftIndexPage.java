@@ -24,6 +24,7 @@ import javax.swing.JTextField;
 import javax.swing.ListCellRenderer;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingConstants;
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -133,9 +134,23 @@ public class LeftIndexPage extends JPanel {
 
         northPanel.add(Box.createVerticalStrut(8));
 
-        controlsPanel = new JPanel();
+        controlsPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(new Color(0xF3, 0xEC, 0xDE, 125));
+                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                g2.setColor(new Color(0xDC, 0xD1, 0xBC, 170));
+                g2.setStroke(new BasicStroke(0.9f));
+                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
         controlsPanel.setOpaque(false);
         controlsPanel.setLayout(new BoxLayout(controlsPanel, BoxLayout.Y_AXIS));
+        controlsPanel.setBorder(BorderFactory.createEmptyBorder(7, 9, 7, 9));
         controlsPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         // Minimalist bottom-rule search row
@@ -195,6 +210,7 @@ public class LeftIndexPage extends JPanel {
         countLabel.setFont(new Font("Georgia", Font.ITALIC, 11));
         countLabel.setForeground(BookTheme.INK_MUTED);
         countLabel.setHorizontalAlignment(SwingConstants.RIGHT);
+        countLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 5));
 
         filterRow.add(leftFilter, BorderLayout.WEST);
         filterRow.add(countLabel, BorderLayout.EAST);
@@ -272,7 +288,10 @@ public class LeftIndexPage extends JPanel {
         // 3. Footer pagination (SOUTH)
         JPanel footerPanel = new JPanel(new BorderLayout(8, 0));
         footerPanel.setOpaque(false);
-        footerPanel.setBorder(BorderFactory.createEmptyBorder(4, 0, 0, 0));
+        footerPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(0xDC, 0xD1, 0xBC, 150)),
+                BorderFactory.createEmptyBorder(7, 0, 0, 0)
+        ));
 
         prevButton = BookTheme.createNavButton("\u2039 Sebelumnya");
         prevButton.addActionListener(e -> selectPrevious());

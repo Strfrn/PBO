@@ -22,10 +22,12 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Composite;
 import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -73,6 +75,8 @@ public class RightDetailPage extends JPanel {
     private final JPanel actionTabsPanel;
     private final RuledJournalPanel journalPanel;
     private final JTextArea catatanTextArea;
+    private final JLabel colophonTaxonLabel;
+    private final JLabel specimenStampLabel;
     private final JLabel footerPageLabel;
     private final Map<String, JButton> actionTabs = new LinkedHashMap<>();
 
@@ -101,7 +105,7 @@ public class RightDetailPage extends JPanel {
         heroLeft.setLayout(new BoxLayout(heroLeft, BoxLayout.Y_AXIS));
 
         kickerLabel = new JLabel("ANIMALIA  \u00b7  MAMALIA");
-        kickerLabel.setFont(BookTheme.FONT_KICKER);
+        kickerLabel.setFont(new Font("Segoe UI", Font.BOLD, 9));
         kickerLabel.setForeground(BookTheme.ACCENT_HEWAN);
         kickerLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         kickerLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
@@ -236,6 +240,56 @@ public class RightDetailPage extends JPanel {
         journalPanel.add(catatanTextArea, BorderLayout.CENTER);
         contentPanel.add(journalPanel);
 
+        contentPanel.add(Box.createVerticalStrut(10));
+
+        JPanel colophonPanel = new JPanel(new BorderLayout(8, 6));
+        colophonPanel.setOpaque(false);
+        colophonPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        colophonPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 46));
+        colophonPanel.add(BookTheme.createOrnamentalDivider(BookTheme.GOLD_FOIL), BorderLayout.NORTH);
+
+        colophonTaxonLabel = new JLabel("Klasifikasi: Hewan  \u203a  Mamalia");
+        colophonTaxonLabel.setFont(new Font("Georgia", Font.ITALIC, 11));
+        colophonTaxonLabel.setForeground(BookTheme.INK_MUTED);
+
+        specimenStampLabel = new JLabel("SPESIMEN #01", SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
+                g2.setColor(new Color(
+                        BookTheme.ACCENT_POP_SOFT.getRed(),
+                        BookTheme.ACCENT_POP_SOFT.getGreen(),
+                        BookTheme.ACCENT_POP_SOFT.getBlue(),
+                        135
+                ));
+                g2.fillRoundRect(0, 0, w - 1, h - 1, 5, 5);
+                Color stampBorder = new Color(
+                        BookTheme.ACCENT_POP.getRed(),
+                        BookTheme.ACCENT_POP.getGreen(),
+                        BookTheme.ACCENT_POP.getBlue(),
+                        115
+                );
+                g2.setColor(stampBorder);
+                g2.setStroke(new BasicStroke(1.0f));
+                g2.drawRoundRect(0, 0, w - 1, h - 1, 5, 5);
+                g2.setStroke(new BasicStroke(0.6f));
+                g2.drawRoundRect(2, 2, w - 5, h - 5, 3, 3);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        specimenStampLabel.setOpaque(false);
+        specimenStampLabel.setFont(new Font("Segoe UI", Font.BOLD, 9));
+        specimenStampLabel.setForeground(BookTheme.ACCENT_POP);
+        specimenStampLabel.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+
+        colophonPanel.add(colophonTaxonLabel, BorderLayout.CENTER);
+        colophonPanel.add(specimenStampLabel, BorderLayout.EAST);
+        contentPanel.add(colophonPanel);
+
         scrollPane = BookTheme.wrapTransparentScroll(contentPanel);
         add(scrollPane, BorderLayout.CENTER);
 
@@ -282,6 +336,10 @@ public class RightDetailPage extends JPanel {
         isiHabitatTags(mh);
         isiSpecStrip(mh);
         isiTabPerilaku(mh);
+
+        journalPanel.setWatermarkEmblem(AssetLoader.getCategoryEmblemIcon(kelompok, 82));
+        colophonTaxonLabel.setText("Klasifikasi: " + DataSpesies.getKingdom(mh) + "  \u203a  " + kelompok);
+        specimenStampLabel.setText(String.format("SPESIMEN #%02d", Math.max(1, nomorHalaman)));
 
         jalankanAksi("Tumbuh", mh::tumbuh);
 
@@ -577,6 +635,7 @@ public class RightDetailPage extends JPanel {
      * Strip fakta biologis terbuka bergaya editorial (tanpa kotak border persegi).
      */
     private static final class EditorialSpecStrip extends JPanel {
+        private static final Font FONT_STRIP_LABEL = new Font("Segoe UI", Font.BOLD, 9);
         private List<SpecItem> items = List.of();
 
         EditorialSpecStrip() {
@@ -601,6 +660,10 @@ public class RightDetailPage extends JPanel {
             int w = getWidth();
             int h = getHeight();
 
+            // Latar perkamen hangat tipis di dalam strip fakta
+            g2.setColor(new Color(0xF2, 0xEA, 0xDA, 155));
+            g2.fillRect(0, 2, Math.max(1, w - 1), Math.max(1, h - 5));
+
             // Garis atas & bawah ganda ala halaman ensiklopedia
             g2.setColor(BookTheme.PAPER_BORDER);
             g2.setStroke(new BasicStroke(1.0f));
@@ -610,6 +673,15 @@ public class RightDetailPage extends JPanel {
             g2.setColor(new Color(0xDC, 0xD1, 0xBC, 140));
             g2.drawLine(0, 4, w - 1, 4);
             g2.drawLine(0, h - 5, w - 1, h - 5);
+
+            // Ornamen berlian foil emas kecil di sisi kiri & kanan strip
+            int midY = h / 2;
+            g2.setColor(new Color(BookTheme.GOLD_FOIL.getRed(), BookTheme.GOLD_FOIL.getGreen(), BookTheme.GOLD_FOIL.getBlue(), 190));
+            g2.fillPolygon(new int[]{4, 6, 4, 2}, new int[]{midY - 2, midY, midY + 2, midY}, 4);
+            if (w > 20) {
+                int rx = w - 5;
+                g2.fillPolygon(new int[]{rx, rx + 2, rx, rx - 2}, new int[]{midY - 2, midY, midY + 2, midY}, 4);
+            }
 
             int n = items.size();
             if (n > 0) {
@@ -625,7 +697,7 @@ public class RightDetailPage extends JPanel {
                         g2.drawLine(x0, 9, x0, h - 10);
                     }
 
-                    g2.setFont(BookTheme.FONT_KICKER);
+                    g2.setFont(FONT_STRIP_LABEL);
                     FontMetrics kFm = g2.getFontMetrics();
                     int kx = x0 + Math.max(4, (cellW - kFm.stringWidth(item.label())) / 2);
                     g2.setColor(BookTheme.INK_MUTED);
@@ -649,6 +721,7 @@ public class RightDetailPage extends JPanel {
      */
     private static final class RuledJournalPanel extends JPanel {
         private Color accent = BookTheme.ACCENT_POP;
+        private ImageIcon watermarkEmblem;
 
         RuledJournalPanel() {
             super(new BorderLayout());
@@ -662,6 +735,17 @@ public class RightDetailPage extends JPanel {
             repaint();
         }
 
+        void setWatermarkEmblem(ImageIcon watermarkEmblem) {
+            this.watermarkEmblem = watermarkEmblem;
+            repaint();
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension d = super.getPreferredSize();
+            return new Dimension(d.width, Math.max(156, d.height));
+        }
+
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
@@ -671,6 +755,22 @@ public class RightDetailPage extends JPanel {
 
             int w = getWidth();
             int h = getHeight();
+
+            // Watermark stiker emblem kategori samar di sudut kanan bawah jurnal
+            if (watermarkEmblem != null) {
+                int ew = watermarkEmblem.getIconWidth();
+                int eh = watermarkEmblem.getIconHeight();
+                int wx = Math.max(36, w - ew - 10);
+                int wy = Math.max(8, h - eh - 6);
+                Composite oldComp = g2.getComposite();
+                g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.13f));
+                watermarkEmblem.paintIcon(this, g2, wx, wy);
+                g2.setComposite(oldComp);
+
+                g2.setColor(new Color(0x8C, 0x7B, 0x6B, 34));
+                g2.setStroke(new BasicStroke(0.9f));
+                g2.drawOval(wx - 4, wy - 4, ew + 8, eh + 8);
+            }
 
             // Tanda kutip pembuka dekoratif besar & lembut
             g2.setFont(new Font("Georgia", Font.BOLD, 42));
