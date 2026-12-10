@@ -174,4 +174,22 @@ public class PusatKonservasi {
     public String getNamaPusat() {
         return namaPusat;
     }
+
+    /**
+     * Mengembalikan koleksi read-only seluruh spesimen makhluk hidup yang terdaftar.
+     */
+    public Collection<MahlukHidup> getDaftarMahlukHidup() {
+        return Collections.unmodifiableCollection(dataMahlukHidup.values());
+    }
+
+    /**
+     * Mengembalikan peta distribusi habitat (terurut alfabetis) secara read-only.
+     */
+    public Map<String, List<MahlukHidup>> getZonaHabitat() {
+        Map<String, List<MahlukHidup>> salinan = new TreeMap<>();
+        for (Map.Entry<String, List<MahlukHidup>> entry : zonaHabitat.entrySet()) {
+            salinan.put(entry.getKey(), Collections.unmodifiableList(entry.getValue()));
+        }
+        return Collections.unmodifiableMap(salinan);
+    }
 }
