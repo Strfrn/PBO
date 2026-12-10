@@ -21,6 +21,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
+import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -36,6 +37,8 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -56,8 +59,10 @@ public class RightDetailPage extends JPanel {
     private final JPanel badgeRow;
     private final JLabel taxonomyBadge;
     private final JLabel statusBadge;
+    private final JLabel emblemLabel;
     private final JLabel namaLabel;
     private final JLabel namaIlmiahLabel;
+    private final IllustrationPlatePanel platePanel;
     private final JPanel faktaGridPanel;
     private final JPanel habitatWrapPanel;
     private final JPanel actionButtonsPanel;
@@ -80,7 +85,16 @@ public class RightDetailPage extends JPanel {
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 8));
 
-        // 1. Taxonomy & Status Badges
+        // 1 & 2. Header dengan Badge, Judul Spesies, dan Stiker Emblem Kategori
+        JPanel headerRow = new JPanel(new BorderLayout(10, 0));
+        headerRow.setOpaque(false);
+        headerRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        headerRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
+
+        JPanel headerLeft = new JPanel();
+        headerLeft.setOpaque(false);
+        headerLeft.setLayout(new BoxLayout(headerLeft, BoxLayout.Y_AXIS));
+
         badgeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         badgeRow.setOpaque(false);
         badgeRow.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -88,20 +102,19 @@ public class RightDetailPage extends JPanel {
         statusBadge = BookTheme.createBadge("Masih Hidup", BookTheme.ACCENT_TUMBUHAN_SOFT, BookTheme.ACCENT_TUMBUHAN);
         badgeRow.add(taxonomyBadge);
         badgeRow.add(statusBadge);
-        contentPanel.add(badgeRow);
+        headerLeft.add(badgeRow);
 
-        contentPanel.add(Box.createVerticalStrut(8));
+        headerLeft.add(Box.createVerticalStrut(6));
 
-        // 2. Judul Spesies & Nama Ilmiah
         namaLabel = new JLabel("Pilih Spesies");
         namaLabel.setFont(BookTheme.FONT_SPECIES_TITLE);
         namaLabel.setForeground(BookTheme.INK_PRIMARY);
         namaLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         namaLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         namaLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        contentPanel.add(namaLabel);
+        headerLeft.add(namaLabel);
 
-        contentPanel.add(Box.createVerticalStrut(2));
+        headerLeft.add(Box.createVerticalStrut(2));
 
         namaIlmiahLabel = new JLabel("-");
         namaIlmiahLabel.setFont(BookTheme.FONT_SCIENTIFIC);
@@ -109,13 +122,28 @@ public class RightDetailPage extends JPanel {
         namaIlmiahLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         namaIlmiahLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
         namaIlmiahLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        contentPanel.add(namaIlmiahLabel);
+        headerLeft.add(namaIlmiahLabel);
+
+        emblemLabel = new JLabel();
+        emblemLabel.setPreferredSize(new Dimension(54, 54));
+        emblemLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        emblemLabel.setVerticalAlignment(SwingConstants.CENTER);
+
+        headerRow.add(headerLeft, BorderLayout.CENTER);
+        headerRow.add(emblemLabel, BorderLayout.EAST);
+        contentPanel.add(headerRow);
 
         contentPanel.add(Box.createVerticalStrut(8));
         var divider1 = BookTheme.createDivider();
         divider1.setAlignmentX(Component.LEFT_ALIGNMENT);
         contentPanel.add(divider1);
-        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(Box.createVerticalStrut(8));
+
+        // 2b. Bingkai Foto Spesimen Bergaya Plat Ensiklopedia
+        platePanel = new IllustrationPlatePanel();
+        platePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        contentPanel.add(platePanel);
+        contentPanel.add(Box.createVerticalStrut(7));
 
         // 3. Profil Biologis Card
         JLabel profilTitle = new JLabel("Profil Biologis");
@@ -125,7 +153,7 @@ public class RightDetailPage extends JPanel {
         profilTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
         profilTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         contentPanel.add(profilTitle);
-        contentPanel.add(Box.createVerticalStrut(5));
+        contentPanel.add(Box.createVerticalStrut(4));
 
         JPanel profilCard = createRoundedCard();
         profilCard.setLayout(new BorderLayout());
@@ -134,7 +162,7 @@ public class RightDetailPage extends JPanel {
         profilCard.add(faktaGridPanel, BorderLayout.CENTER);
         contentPanel.add(profilCard);
 
-        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(Box.createVerticalStrut(7));
 
         // 4. Habitat Alami
         JLabel habitatTitle = new JLabel("Habitat Alami (klik zona)");
@@ -144,14 +172,14 @@ public class RightDetailPage extends JPanel {
         habitatTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
         habitatTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         contentPanel.add(habitatTitle);
-        contentPanel.add(Box.createVerticalStrut(5));
+        contentPanel.add(Box.createVerticalStrut(4));
 
         habitatWrapPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 4));
         habitatWrapPanel.setOpaque(false);
         habitatWrapPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         contentPanel.add(habitatWrapPanel);
 
-        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(Box.createVerticalStrut(7));
 
         // 5. Catatan Perilaku Biologis
         JLabel perilakuTitle = new JLabel("Catatan Perilaku Biologis");
@@ -251,6 +279,10 @@ public class RightDetailPage extends JPanel {
 
         namaLabel.setText(mh.getNama());
         namaIlmiahLabel.setText(mh.getNamaIlmiah());
+
+        emblemLabel.setIcon(AssetLoader.getCategoryEmblemIcon(kelompok, 50));
+        emblemLabel.setToolTipText("Kategori: " + kelompok);
+        platePanel.setImage(AssetLoader.getSpeciesImage(mh));
 
         isiProfilBiologis(mh);
         isiHabitatChips(mh);
@@ -541,6 +573,82 @@ public class RightDetailPage extends JPanel {
                 dim.height += rowHeight + insets.top + insets.bottom + getVgap() * 2;
                 return dim;
             }
+        }
+    }
+
+    /**
+     * Bingkai plat foto spesimen bergaya ensiklopedia klasik dengan mat kertas krem dan garis sepia ganda.
+     */
+    private static final class IllustrationPlatePanel extends JPanel {
+        private BufferedImage image;
+
+        IllustrationPlatePanel() {
+            setOpaque(false);
+            setPreferredSize(new Dimension(380, 152));
+            setMinimumSize(new Dimension(240, 140));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 156));
+        }
+
+        void setImage(BufferedImage image) {
+            this.image = image;
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+
+            int w = getWidth();
+            int h = getHeight();
+            if (w <= 20 || h <= 20) {
+                g2.dispose();
+                return;
+            }
+
+            // Ukuran plat foto proporsional di tengah halaman kanan
+            int plateW = Math.min(w - 4, 244);
+            int plateH = h - 4;
+            int px = (w - plateW) / 2;
+            int py = 2;
+
+            // Mat kertas krem hangat & garis tepi ganda ala plat buku ensiklopedia
+            g2.setColor(new Color(0xFF, 0xFD, 0xF8));
+            g2.fillRoundRect(px, py, plateW, plateH, 8, 8);
+            g2.setStroke(new BasicStroke(1.0f));
+            g2.setColor(BookTheme.PAPER_BORDER);
+            g2.drawRoundRect(px, py, plateW, plateH, 8, 8);
+
+            int inset = 6;
+            int ix = px + inset;
+            int iy = py + inset;
+            int iw = plateW - 2 * inset;
+            int ih = plateH - 2 * inset;
+
+            if (image != null) {
+                RoundRectangle2D.Float clip = new RoundRectangle2D.Float(ix, iy, iw, ih, 5, 5);
+                g2.setClip(clip);
+
+                double scale = Math.max(iw / (double) image.getWidth(), ih / (double) image.getHeight());
+                int dw = (int) Math.round(image.getWidth() * scale);
+                int dh = (int) Math.round(image.getHeight() * scale);
+                int dx = ix + (iw - dw) / 2;
+                int dy = iy + (ih - dh) / 2;
+                g2.drawImage(image, dx, dy, dw, dh, null);
+                g2.setClip(null);
+            } else {
+                g2.setColor(BookTheme.PAPER_ALT);
+                g2.fillRoundRect(ix, iy, iw, ih, 5, 5);
+            }
+
+            g2.setColor(new Color(0x8C, 0x7B, 0x6B, 140));
+            g2.setStroke(new BasicStroke(0.9f));
+            g2.drawRoundRect(ix, iy, iw, ih, 5, 5);
+
+            g2.dispose();
         }
     }
 }

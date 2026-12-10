@@ -597,9 +597,16 @@ public class LeftIndexPage extends JPanel {
             badgeWrap.setOpaque(false);
             badgeWrap.add(badgeLbl);
 
+            iconLbl.setPreferredSize(new Dimension(32, 32));
+            iconLbl.setHorizontalAlignment(SwingConstants.CENTER);
+            iconLbl.setVerticalAlignment(SwingConstants.CENTER);
+
+            row.add(iconLbl, BorderLayout.WEST);
             row.add(textCol, BorderLayout.CENTER);
             row.add(badgeWrap, BorderLayout.EAST);
         }
+
+        private final JLabel iconLbl = new JLabel();
 
         @Override
         public Component getListCellRendererComponent(
@@ -613,10 +620,13 @@ public class LeftIndexPage extends JPanel {
             Color accent = isHewan ? BookTheme.ACCENT_HEWAN : BookTheme.ACCENT_TUMBUHAN;
             Color soft = isHewan ? BookTheme.ACCENT_HEWAN_SOFT : BookTheme.ACCENT_TUMBUHAN_SOFT;
 
+            String kelompok = DataSpesies.getKelompok(value);
+            iconLbl.setIcon(AssetLoader.getCategoryEmblemIcon(kelompok, 28));
+
             nameLbl.setText(value.getNama());
             sciLbl.setText(value.getNamaIlmiah());
 
-            badgeLbl.setText(DataSpesies.getKelompok(value));
+            badgeLbl.setText(kelompok);
             badgeLbl.setBackground(soft);
             badgeLbl.setForeground(accent);
 
@@ -625,16 +635,17 @@ public class LeftIndexPage extends JPanel {
                 row.setBackground(BookTheme.SELECTION_BG);
                 row.setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createMatteBorder(0, 3, 1, 0, accent),
-                        BorderFactory.createEmptyBorder(6, 7, 5, 8)
+                        BorderFactory.createEmptyBorder(6, 6, 5, 8)
                 ));
             } else {
                 row.setOpaque(index % 2 == 1);
                 row.setBackground(BookTheme.PAPER_ALT);
                 row.setBorder(BorderFactory.createCompoundBorder(
                         BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xDC, 0xD1, 0xBC, 110)),
-                        BorderFactory.createEmptyBorder(6, 10, 5, 8)
+                        BorderFactory.createEmptyBorder(6, 9, 5, 8)
                 ));
             }
+            iconLbl.invalidate();
             badgeLbl.invalidate();
             nameLbl.invalidate();
             sciLbl.invalidate();
