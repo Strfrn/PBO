@@ -75,6 +75,18 @@ package "mahlukhidup" #F8FAFC {
         + tampilkanZonaHabitat() : void
         + getTotalSpesiesTerdaftar() : int
         + getNamaPusat() : String
+        + getDaftarMahlukHidup() : Collection<MahlukHidup>
+        + getZonaHabitat() : Map<String, List<MahlukHidup>>
+    }
+
+    class DataSpesies <<final>> {
+        - DataSpesies()
+        + {static} buatDaftarHewan() : List<Hewan>
+        + {static} buatDaftarTumbuhan() : List<Tumbuhan>
+        + {static} buatSemuaSpesies() : List<MahlukHidup>
+        + {static} buatPusatKonservasiDefault(daftarSpesies: List<MahlukHidup>) : PusatKonservasi
+        + {static} getKingdom(mh: MahlukHidup) : String
+        + {static} getKelompok(mh: MahlukHidup) : String
     }
 
     class DataTidakDitemukanException {
@@ -109,6 +121,97 @@ package "mahlukhidup" #F8FAFC {
         + setNama(nama: String) : void
         + setBerat(berat: double) : void
         + setHabitat(habitat: Set<String>) : void
+    }
+}
+
+' =========================================================
+' PACKAGE GUI: mahlukhidup.gui
+' =========================================================
+package "mahlukhidup.gui" #F5F3FF {
+    class MainGUI <<final>> {
+        - MainGUI()
+        + {static} main(args: String[]) : void
+        + {static} buatFrame() : JFrame
+        - {static} pasangNavigasiKeyboard(root: BookSpreadPanel, leftPage: LeftIndexPage) : void
+    }
+
+    class BookSpreadPanel {
+        - leftPageContainer : JPanel
+        - rightPageContainer : JPanel
+        - bookmarkButtons : Map<BookmarkTab, BookmarkButton>
+        - activeTab : BookmarkTab
+        - flipping : boolean
+        --
+        + BookSpreadPanel(leftPageContent: JComponent, rightPageContent: JComponent, onTabSelected: Consumer<BookmarkTab>)
+        + getActiveTab() : BookmarkTab
+        + setActiveTab(tab: BookmarkTab) : void
+        + animatePageTurn(forward: boolean, applyPageChange: Runnable) : void
+        + previewFlipFrame(forward: boolean, rawProgress: float, applyPageChange: Runnable) : void
+        + clearFlipPreview() : void
+    }
+
+    enum BookmarkTab {
+        SEMUA
+        HEWAN
+        TUMBUHAN
+        HABITAT
+        --
+        + getLabel() : String
+        + getColor() : Color
+    }
+
+    class LeftIndexPage {
+        - semuaSpesies : List<MahlukHidup>
+        - pusat : PusatKonservasi
+        - onSpeciesSelected : BiConsumer<MahlukHidup, Integer>
+        - currentTab : BookmarkTab
+        --
+        + LeftIndexPage(semuaSpesies: List<MahlukHidup>, pusat: PusatKonservasi, onSpeciesSelected: BiConsumer<MahlukHidup, Integer>)
+        + applyBookmarkTab(tab: BookmarkTab) : void
+        + pilihHabitat(habitat: String) : void
+        + selectPrevious() : void
+        + selectNext() : void
+        + selectSpeciesByName(nama: String) : boolean
+    }
+
+    class RightDetailPage {
+        - onHabitatClicked : Consumer<String>
+        - currentAccent : Color
+        - activeActionName : String
+        - actionTabs : Map<String, JButton>
+        --
+        + RightDetailPage(onHabitatClicked: Consumer<String>)
+        + tampilkanSpesies(mh: MahlukHidup, nomorHalaman: int) : void
+        + jalankanAksi(namaAksi: String, aksi: Runnable) : void
+    }
+
+    class BookTheme <<final>> {
+        + {static} PAPER_BG : Color
+        + {static} INK_PRIMARY : Color
+        + {static} GOLD_FOIL : Color
+        + {static} ACCENT_POP : Color
+        + {static} ACCENT_HEWAN : Color
+        + {static} ACCENT_TUMBUHAN : Color
+        + {static} ACCENT_HABITAT : Color
+        --
+        + {static} createBadge(text: String, bg: Color, fg: Color) : JLabel
+        + {static} createActionButton(text: String, accent: Color, primary: boolean) : JButton
+        + {static} createNavButton(text: String) : JButton
+        + {static} createOrnamentalDivider(accent: Color) : JComponent
+        + {static} wrapTransparentScroll(view: Component) : JScrollPane
+    }
+
+    class AssetLoader <<final>> {
+        - {static} IMAGE_CACHE : Map<String, BufferedImage>
+        - {static} EMBLEM_ICON_CACHE : Map<String, ImageIcon>
+        --
+        + {static} getSpeciesImage(mh: MahlukHidup) : BufferedImage
+        + {static} getCategoryEmblemIcon(kelompok: String, size: int) : ImageIcon
+    }
+
+    class OutputCapture <<final>> {
+        - OutputCapture()
+        + {static} tangkap(aksi: Runnable) : String
     }
 }
 
@@ -649,12 +752,35 @@ Gymnospermae --> "1" JenisStrobilus : jenisStrobilus
 Hewan --> "1" JenisMakanan : jenisMakanan
 Hewan --> "1" JenisReproduksi : jenisReproduksi
 
-' Dependency dari Main
+' Dependency dari Main, DataSpesies, & GUI
 Main ..> PusatKonservasi : <<create>>
 Main ..> DataTidakDitemukanException : <<catch>>
 Main ..> MahlukHidup : <<use>>
 Main ..> Tumbuhan : <<use>>
 Main ..> Hewan : <<use>>
+
+DataSpesies ..> PusatKonservasi : <<create>>
+DataSpesies ..> Hewan : <<create>>
+DataSpesies ..> Tumbuhan : <<create>>
+
+MainGUI ..> BookSpreadPanel : <<create>>
+MainGUI ..> LeftIndexPage : <<create>>
+MainGUI ..> RightDetailPage : <<create>>
+MainGUI ..> DataSpesies : <<use>>
+BookSpreadPanel o--> "1" LeftIndexPage : leftPageContainer
+BookSpreadPanel o--> "1" RightDetailPage : rightPageContainer
+BookSpreadPanel --> "1" BookmarkTab : activeTab
+BookSpreadPanel ..> BookTheme : <<use>>
+LeftIndexPage ..> PusatKonservasi : <<use>>
+LeftIndexPage ..> DataTidakDitemukanException : <<catch>>
+LeftIndexPage ..> DataSpesies : <<use>>
+LeftIndexPage ..> AssetLoader : <<use>>
+LeftIndexPage ..> BookTheme : <<use>>
+RightDetailPage ..> AssetLoader : <<use>>
+RightDetailPage ..> OutputCapture : <<use>>
+RightDetailPage ..> BookTheme : <<use>>
+RightDetailPage ..> DataSpesies : <<use>>
+AssetLoader ..> MahlukHidup : <<use>>
 
 ' Layout hint agar posisi package sejajar: Tumbuhan (kiri) - Enums (tengah) - Hewan (kanan)
 SupliranAir -[hidden]right-> JenisReproduksiTumbuhan

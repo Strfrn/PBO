@@ -36,6 +36,19 @@ classDiagram
             +tampilkanZonaHabitat() void
             +getTotalSpesiesTerdaftar() int
             +getNamaPusat() String
+            +getDaftarMahlukHidup() Collection~MahlukHidup~
+            +getZonaHabitat() Map~String, List~MahlukHidup~~
+        }
+
+        class DataSpesies {
+            <<final>>
+            -DataSpesies()
+            +buatDaftarHewan()$ List~Hewan~
+            +buatDaftarTumbuhan()$ List~Tumbuhan~
+            +buatSemuaSpesies()$ List~MahlukHidup~
+            +buatPusatKonservasiDefault(daftarSpesies: List~MahlukHidup~)$ PusatKonservasi
+            +getKingdom(mh: MahlukHidup)$ String
+            +getKelompok(mh: MahlukHidup)$ String
         }
 
         class DataTidakDitemukanException {
@@ -74,6 +87,93 @@ classDiagram
     }
 
     note for Main "Menginstansiasi seluruh 15 class konkret Hewan dan 12 class konkret Tumbuhan di dalam main()."
+
+    namespace mahlukhidup.gui {
+        class MainGUI {
+            <<final>>
+            -MainGUI()
+            +main(args: String[])$ void
+            +buatFrame()$ JFrame
+            -pasangNavigasiKeyboard(root: BookSpreadPanel, leftPage: LeftIndexPage)$ void
+        }
+
+        class BookSpreadPanel {
+            -leftPageContainer : JPanel
+            -rightPageContainer : JPanel
+            -bookmarkButtons : Map~BookmarkTab, BookmarkButton~
+            -activeTab : BookmarkTab
+            -flipping : boolean
+            +BookSpreadPanel(leftPageContent: JComponent, rightPageContent: JComponent, onTabSelected: Consumer~BookmarkTab~)
+            +getActiveTab() BookmarkTab
+            +setActiveTab(tab: BookmarkTab) void
+            +animatePageTurn(forward: boolean, applyPageChange: Runnable) void
+            +previewFlipFrame(forward: boolean, rawProgress: float, applyPageChange: Runnable) void
+            +clearFlipPreview() void
+        }
+
+        class BookmarkTab {
+            <<enumeration>>
+            SEMUA
+            HEWAN
+            TUMBUHAN
+            HABITAT
+            +getLabel() String
+            +getColor() Color
+        }
+
+        class LeftIndexPage {
+            -semuaSpesies : List~MahlukHidup~
+            -pusat : PusatKonservasi
+            -onSpeciesSelected : BiConsumer~MahlukHidup, Integer~
+            -currentTab : BookmarkTab
+            +LeftIndexPage(semuaSpesies: List~MahlukHidup~, pusat: PusatKonservasi, onSpeciesSelected: BiConsumer~MahlukHidup, Integer~)
+            +applyBookmarkTab(tab: BookmarkTab) void
+            +pilihHabitat(habitat: String) void
+            +selectPrevious() void
+            +selectNext() void
+            +selectSpeciesByName(nama: String) boolean
+        }
+
+        class RightDetailPage {
+            -onHabitatClicked : Consumer~String~
+            -currentAccent : Color
+            -activeActionName : String
+            -actionTabs : Map~String, JButton~
+            +RightDetailPage(onHabitatClicked: Consumer~String~)
+            +tampilkanSpesies(mh: MahlukHidup, nomorHalaman: int) void
+            +jalankanAksi(namaAksi: String, aksi: Runnable) void
+        }
+
+        class BookTheme {
+            <<final>>
+            +PAPER_BG : Color$
+            +INK_PRIMARY : Color$
+            +GOLD_FOIL : Color$
+            +ACCENT_POP : Color$
+            +ACCENT_HEWAN : Color$
+            +ACCENT_TUMBUHAN : Color$
+            +ACCENT_HABITAT : Color$
+            +createBadge(text: String, bg: Color, fg: Color)$ JLabel
+            +createActionButton(text: String, accent: Color, primary: boolean)$ JButton
+            +createNavButton(text: String)$ JButton
+            +createOrnamentalDivider(accent: Color)$ JComponent
+            +wrapTransparentScroll(view: Component)$ JScrollPane
+        }
+
+        class AssetLoader {
+            <<final>>
+            -IMAGE_CACHE : Map~String, BufferedImage~$
+            -EMBLEM_ICON_CACHE : Map~String, ImageIcon~$
+            +getSpeciesImage(mh: MahlukHidup)$ BufferedImage
+            +getCategoryEmblemIcon(kelompok: String, size: int)$ ImageIcon
+        }
+
+        class OutputCapture {
+            <<final>>
+            -OutputCapture()
+            +tangkap(aksi: Runnable)$ String
+        }
+    }
 
     namespace mahlukhidup.enums {
         class JenisMakanan {
@@ -592,9 +692,32 @@ classDiagram
     Angiospermae --> "1" JenisKepingBiji : jenisKepingBiji
     Gymnospermae --> "1" JenisStrobilus : jenisStrobilus
 
-    %% Dependency dari Main
+    %% Dependency dari Main, DataSpesies, & GUI
     Main ..> PusatKonservasi : «create»
     Main ..> DataTidakDitemukanException : «catch»
     Main ..> MahlukHidup : «use»
     Main ..> Hewan : «use»
     Main ..> Tumbuhan : «use»
+
+    DataSpesies ..> PusatKonservasi : «create»
+    DataSpesies ..> Hewan : «create»
+    DataSpesies ..> Tumbuhan : «create»
+
+    MainGUI ..> BookSpreadPanel : «create»
+    MainGUI ..> LeftIndexPage : «create»
+    MainGUI ..> RightDetailPage : «create»
+    MainGUI ..> DataSpesies : «use»
+    BookSpreadPanel o--> "1" LeftIndexPage : leftPageContainer
+    BookSpreadPanel o--> "1" RightDetailPage : rightPageContainer
+    BookSpreadPanel --> "1" BookmarkTab : activeTab
+    BookSpreadPanel ..> BookTheme : «use»
+    LeftIndexPage ..> PusatKonservasi : «use»
+    LeftIndexPage ..> DataTidakDitemukanException : «catch»
+    LeftIndexPage ..> DataSpesies : «use»
+    LeftIndexPage ..> AssetLoader : «use»
+    LeftIndexPage ..> BookTheme : «use»
+    RightDetailPage ..> AssetLoader : «use»
+    RightDetailPage ..> OutputCapture : «use»
+    RightDetailPage ..> BookTheme : «use»
+    RightDetailPage ..> DataSpesies : «use»
+    AssetLoader ..> MahlukHidup : «use»
