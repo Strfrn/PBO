@@ -14,6 +14,7 @@ import mahlukhidup.tumbuhan.Tumbuhan;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -29,24 +30,29 @@ import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Halaman kanan buku ensiklopedia: menampilkan profil biologis, atribut enum,
- * chip habitat alami yang dapat diklik, tombol aksi polimorfisme, dan catatan lapangan.
+ * Halaman kanan buku ensiklopedia bergaya jurnal naturalis editorial:
+ * hero 2-kolom dengan foto miring (-2.2°) + stiker emblem menempel di pojok foto,
+ * strip fakta terbuka tanpa kotak tabel, tab perilaku bergaris bawah, dan catatan bergaris buku.
  */
 public class RightDetailPage extends JPanel {
 
@@ -56,21 +62,19 @@ public class RightDetailPage extends JPanel {
     private final ScrollableColumnPanel contentPanel;
     private final JScrollPane scrollPane;
 
-    private final JPanel badgeRow;
-    private final JLabel taxonomyBadge;
-    private final JLabel statusBadge;
-    private final JLabel emblemLabel;
-    private final JLabel namaLabel;
-    private final JLabel namaIlmiahLabel;
-    private final IllustrationPlatePanel platePanel;
-    private final JPanel faktaGridPanel;
+    private final JLabel kickerLabel;
+    private final JTextArea namaTextArea;
+    private final JTextArea namaIlmiahLabel;
+    private final JLabel statusInlineLabel;
     private final JPanel habitatWrapPanel;
-    private final JPanel actionButtonsPanel;
-    private final JPanel catatanBox;
-    private final JLabel catatanTitleLabel;
+    private final MountedPhotoPanel photoPanel;
+    private final EditorialSpecStrip specStrip;
+    private final JTextArea footnoteArea;
+    private final JPanel actionTabsPanel;
+    private final RuledJournalPanel journalPanel;
     private final JTextArea catatanTextArea;
     private final JLabel footerPageLabel;
-    private final Map<String, JButton> actionButtons = new LinkedHashMap<>();
+    private final Map<String, JButton> actionTabs = new LinkedHashMap<>();
 
     private Color currentAccent = BookTheme.ACCENT_HEWAN;
     private String activeActionName = "Tumbuh";
@@ -78,177 +82,173 @@ public class RightDetailPage extends JPanel {
     public RightDetailPage(Consumer<String> onHabitatClicked) {
         this.onHabitatClicked = onHabitatClicked;
         setOpaque(false);
-        setLayout(new BorderLayout(0, 8));
+        setLayout(new BorderLayout(0, 6));
 
         contentPanel = new ScrollableColumnPanel();
         contentPanel.setOpaque(false);
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
-        contentPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 8));
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(2, 0, 8, 8));
 
-        // 1 & 2. Header dengan Badge, Judul Spesies, dan Stiker Emblem Kategori
-        JPanel headerRow = new JPanel(new BorderLayout(10, 0));
-        headerRow.setOpaque(false);
-        headerRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        headerRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 96));
+        // =============================================================
+        // 1. ASYMMETRIC EDITORIAL HERO (Judul Kiri | Foto Miring + Stiker Kanan)
+        // =============================================================
+        JPanel heroPanel = new JPanel(new BorderLayout(8, 0));
+        heroPanel.setOpaque(false);
+        heroPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel headerLeft = new JPanel();
-        headerLeft.setOpaque(false);
-        headerLeft.setLayout(new BoxLayout(headerLeft, BoxLayout.Y_AXIS));
+        JPanel heroLeft = new JPanel();
+        heroLeft.setOpaque(false);
+        heroLeft.setLayout(new BoxLayout(heroLeft, BoxLayout.Y_AXIS));
 
-        badgeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        badgeRow.setOpaque(false);
-        badgeRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        taxonomyBadge = BookTheme.createBadge("Animalia", BookTheme.ACCENT_HEWAN_SOFT, BookTheme.ACCENT_HEWAN);
-        statusBadge = BookTheme.createBadge("Masih Hidup", BookTheme.ACCENT_TUMBUHAN_SOFT, BookTheme.ACCENT_TUMBUHAN);
-        badgeRow.add(taxonomyBadge);
-        badgeRow.add(statusBadge);
-        headerLeft.add(badgeRow);
+        kickerLabel = new JLabel("ANIMALIA  \u00b7  MAMALIA");
+        kickerLabel.setFont(BookTheme.FONT_KICKER);
+        kickerLabel.setForeground(BookTheme.ACCENT_HEWAN);
+        kickerLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        kickerLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
+        heroLeft.add(kickerLabel);
 
-        headerLeft.add(Box.createVerticalStrut(6));
+        heroLeft.add(Box.createVerticalStrut(4));
 
-        namaLabel = new JLabel("Pilih Spesies");
-        namaLabel.setFont(BookTheme.FONT_SPECIES_TITLE);
-        namaLabel.setForeground(BookTheme.INK_PRIMARY);
-        namaLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        namaLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
-        namaLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        headerLeft.add(namaLabel);
+        namaTextArea = new JTextArea("Pilih Spesies");
+        namaTextArea.setEditable(false);
+        namaTextArea.setFocusable(false);
+        namaTextArea.setLineWrap(true);
+        namaTextArea.setWrapStyleWord(true);
+        namaTextArea.setOpaque(false);
+        namaTextArea.setFont(new Font("Georgia", Font.BOLD, 20));
+        namaTextArea.setForeground(BookTheme.INK_PRIMARY);
+        namaTextArea.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
+        namaTextArea.setAlignmentX(Component.LEFT_ALIGNMENT);
+        heroLeft.add(namaTextArea);
 
-        headerLeft.add(Box.createVerticalStrut(2));
+        heroLeft.add(Box.createVerticalStrut(2));
 
-        namaIlmiahLabel = new JLabel("-");
+        namaIlmiahLabel = new JTextArea("-");
+        namaIlmiahLabel.setEditable(false);
+        namaIlmiahLabel.setFocusable(false);
+        namaIlmiahLabel.setLineWrap(true);
+        namaIlmiahLabel.setWrapStyleWord(true);
+        namaIlmiahLabel.setOpaque(false);
         namaIlmiahLabel.setFont(BookTheme.FONT_SCIENTIFIC);
         namaIlmiahLabel.setForeground(BookTheme.INK_SECONDARY);
+        namaIlmiahLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 4));
         namaIlmiahLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        namaIlmiahLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
-        namaIlmiahLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        headerLeft.add(namaIlmiahLabel);
+        heroLeft.add(namaIlmiahLabel);
 
-        emblemLabel = new JLabel();
-        emblemLabel.setPreferredSize(new Dimension(54, 54));
-        emblemLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        emblemLabel.setVerticalAlignment(SwingConstants.CENTER);
+        heroLeft.add(Box.createVerticalStrut(6));
 
-        headerRow.add(headerLeft, BorderLayout.CENTER);
-        headerRow.add(emblemLabel, BorderLayout.EAST);
-        contentPanel.add(headerRow);
+        statusInlineLabel = new JLabel("\u25cf  Masih Hidup");
+        statusInlineLabel.setFont(BookTheme.FONT_SMALL);
+        statusInlineLabel.setForeground(BookTheme.ACCENT_TUMBUHAN);
+        statusInlineLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        statusInlineLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 18));
+        heroLeft.add(statusInlineLabel);
+
+        heroLeft.add(Box.createVerticalStrut(7));
+
+        JPanel goldRule = new JPanel();
+        goldRule.setOpaque(true);
+        goldRule.setBackground(BookTheme.GOLD_FOIL);
+        goldRule.setPreferredSize(new Dimension(44, 2));
+        goldRule.setMaximumSize(new Dimension(44, 2));
+        goldRule.setAlignmentX(Component.LEFT_ALIGNMENT);
+        heroLeft.add(goldRule);
+
+        photoPanel = new MountedPhotoPanel();
+
+        heroPanel.add(heroLeft, BorderLayout.CENTER);
+        heroPanel.add(photoPanel, BorderLayout.EAST);
+        contentPanel.add(heroPanel);
 
         contentPanel.add(Box.createVerticalStrut(8));
-        var divider1 = BookTheme.createDivider();
-        divider1.setAlignmentX(Component.LEFT_ALIGNMENT);
-        contentPanel.add(divider1);
-        contentPanel.add(Box.createVerticalStrut(8));
 
-        // 2b. Bingkai Foto Spesimen Bergaya Plat Ensiklopedia
-        platePanel = new IllustrationPlatePanel();
-        platePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        contentPanel.add(platePanel);
-        contentPanel.add(Box.createVerticalStrut(7));
+        // Habitat Alami full-width agar tidak terpotong di kolom sempit
+        JPanel habRow = new JPanel(new BorderLayout(8, 0));
+        habRow.setOpaque(false);
+        habRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel habKicker = new JLabel("HABITAT:");
+        habKicker.setFont(BookTheme.FONT_KICKER);
+        habKicker.setForeground(BookTheme.INK_MUTED);
+        habKicker.setBorder(BorderFactory.createEmptyBorder(5, 0, 0, 0));
+        habKicker.setVerticalAlignment(SwingConstants.TOP);
 
-        // 3. Profil Biologis Card
-        JLabel profilTitle = new JLabel("Profil Biologis");
-        profilTitle.setFont(BookTheme.FONT_SECTION);
-        profilTitle.setForeground(BookTheme.INK_PRIMARY);
-        profilTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        profilTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
-        profilTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        contentPanel.add(profilTitle);
-        contentPanel.add(Box.createVerticalStrut(4));
-
-        JPanel profilCard = createRoundedCard();
-        profilCard.setLayout(new BorderLayout());
-        faktaGridPanel = new JPanel(new GridBagLayout());
-        faktaGridPanel.setOpaque(false);
-        profilCard.add(faktaGridPanel, BorderLayout.CENTER);
-        contentPanel.add(profilCard);
-
-        contentPanel.add(Box.createVerticalStrut(7));
-
-        // 4. Habitat Alami
-        JLabel habitatTitle = new JLabel("Habitat Alami (klik zona)");
-        habitatTitle.setFont(BookTheme.FONT_SECTION);
-        habitatTitle.setForeground(BookTheme.INK_PRIMARY);
-        habitatTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        habitatTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
-        habitatTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        contentPanel.add(habitatTitle);
-        contentPanel.add(Box.createVerticalStrut(4));
-
-        habitatWrapPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 4));
+        habitatWrapPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 5, 2));
         habitatWrapPanel.setOpaque(false);
-        habitatWrapPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        contentPanel.add(habitatWrapPanel);
+        habRow.add(habKicker, BorderLayout.WEST);
+        habRow.add(habitatWrapPanel, BorderLayout.CENTER);
+        contentPanel.add(habRow);
 
-        contentPanel.add(Box.createVerticalStrut(7));
+        contentPanel.add(Box.createVerticalStrut(8));
 
-        // 5. Catatan Perilaku Biologis
-        JLabel perilakuTitle = new JLabel("Catatan Perilaku Biologis");
-        perilakuTitle.setFont(BookTheme.FONT_SECTION);
-        perilakuTitle.setForeground(BookTheme.INK_PRIMARY);
-        perilakuTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        perilakuTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
-        perilakuTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
-        contentPanel.add(perilakuTitle);
-        contentPanel.add(Box.createVerticalStrut(5));
+        // =============================================================
+        // 2. OPEN EDITORIAL SPEC STRIP (Tanpa Kotak Tabel)
+        // =============================================================
+        specStrip = new EditorialSpecStrip();
+        specStrip.setAlignmentX(Component.LEFT_ALIGNMENT);
+        contentPanel.add(specStrip);
 
-        actionButtonsPanel = new JPanel(new GridLayout(0, 3, 6, 6));
-        actionButtonsPanel.setOpaque(false);
-        actionButtonsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        contentPanel.add(actionButtonsPanel);
+        footnoteArea = new JTextArea();
+        footnoteArea.setEditable(false);
+        footnoteArea.setFocusable(false);
+        footnoteArea.setLineWrap(true);
+        footnoteArea.setWrapStyleWord(true);
+        footnoteArea.setOpaque(false);
+        footnoteArea.setFont(new Font("Georgia", Font.ITALIC, 11));
+        footnoteArea.setForeground(BookTheme.INK_SECONDARY);
+        footnoteArea.setBorder(BorderFactory.createEmptyBorder(5, 4, 2, 4));
+        footnoteArea.setAlignmentX(Component.LEFT_ALIGNMENT);
+        contentPanel.add(footnoteArea);
 
         contentPanel.add(Box.createVerticalStrut(10));
 
-        // Kotak Catatan Lapangan
-        catatanBox = new JPanel(new BorderLayout(0, 6)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(BookTheme.PAPER_ALT);
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.setColor(BookTheme.PAPER_BORDER);
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.setColor(currentAccent);
-                g2.fillRoundRect(0, 0, 4, getHeight() - 1, 4, 4);
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        catatanBox.setOpaque(false);
-        catatanBox.setAlignmentX(Component.LEFT_ALIGNMENT);
-        catatanBox.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 12));
+        // =============================================================
+        // 3. UNDERLINED INK BEHAVIOR TABS + RULED FIELD JOURNAL
+        // =============================================================
+        JLabel catatanKicker = new JLabel("CATATAN LAPANGAN");
+        catatanKicker.setFont(BookTheme.FONT_KICKER);
+        catatanKicker.setForeground(BookTheme.INK_MUTED);
+        catatanKicker.setAlignmentX(Component.LEFT_ALIGNMENT);
+        catatanKicker.setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
+        contentPanel.add(catatanKicker);
 
-        catatanTitleLabel = new JLabel("Catatan Lapangan");
-        catatanTitleLabel.setFont(BookTheme.FONT_BODY_BOLD);
-        catatanTitleLabel.setForeground(BookTheme.INK_PRIMARY);
+        contentPanel.add(Box.createVerticalStrut(4));
+
+        actionTabsPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 12, 3));
+        actionTabsPanel.setOpaque(false);
+        actionTabsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        contentPanel.add(actionTabsPanel);
+
+        contentPanel.add(Box.createVerticalStrut(6));
+
+        journalPanel = new RuledJournalPanel();
+        journalPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         catatanTextArea = new JTextArea();
         catatanTextArea.setEditable(false);
+        catatanTextArea.setFocusable(false);
         catatanTextArea.setLineWrap(true);
         catatanTextArea.setWrapStyleWord(true);
         catatanTextArea.setOpaque(false);
-        catatanTextArea.setFont(BookTheme.FONT_BODY);
+        catatanTextArea.setFont(BookTheme.FONT_JOURNAL);
         catatanTextArea.setForeground(BookTheme.INK_PRIMARY);
-        catatanTextArea.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
+        catatanTextArea.setBorder(BorderFactory.createEmptyBorder(4, 28, 10, 6));
 
-        catatanBox.add(catatanTitleLabel, BorderLayout.NORTH);
-        catatanBox.add(catatanTextArea, BorderLayout.CENTER);
-        contentPanel.add(catatanBox);
-        contentPanel.add(Box.createVerticalStrut(6));
+        journalPanel.add(catatanTextArea, BorderLayout.CENTER);
+        contentPanel.add(journalPanel);
 
         scrollPane = BookTheme.wrapTransparentScroll(contentPanel);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Footer nomor halaman kanan (padding kanan agar huruf miring Georgia tidak terpotong)
-        footerPageLabel = new JLabel("Ensiklopedia \u2022 Lembar Detail", SwingConstants.RIGHT);
+        // Footer klasik nomor halaman
+        footerPageLabel = new JLabel("\u2014  Halaman 1  \u2014", SwingConstants.RIGHT);
         footerPageLabel.setFont(BookTheme.FONT_PAGE_NUM);
         footerPageLabel.setForeground(BookTheme.INK_MUTED);
-        footerPageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
+        footerPageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         add(footerPageLabel, BorderLayout.SOUTH);
     }
 
     /**
-     * Memperbarui seluruh detail halaman kanan berdasarkan objek MahlukHidup asli.
+     * Memperbarui seluruh halaman kanan berdasarkan objek MahlukHidup asli.
      */
     public void tampilkanSpesies(MahlukHidup mh, int nomorHalaman) {
         if (mh == null) {
@@ -257,234 +257,451 @@ public class RightDetailPage extends JPanel {
 
         boolean isHewan = mh instanceof Hewan;
         currentAccent = isHewan ? BookTheme.ACCENT_HEWAN : BookTheme.ACCENT_TUMBUHAN;
-        Color softBg = isHewan ? BookTheme.ACCENT_HEWAN_SOFT : BookTheme.ACCENT_TUMBUHAN_SOFT;
-        String kingdomLatin = isHewan ? "Animalia" : "Plantae";
+        String kingdomLatin = isHewan ? "ANIMALIA" : "PLANTAE";
         String kelompok = DataSpesies.getKelompok(mh);
 
-        taxonomyBadge.setText(kingdomLatin + " \u203a " + kelompok);
-        taxonomyBadge.setBackground(softBg);
-        taxonomyBadge.setForeground(currentAccent);
+        kickerLabel.setText(kingdomLatin + " \u00b7 " + kelompok.toUpperCase(Locale.ROOT));
+        kickerLabel.setForeground(currentAccent);
 
         if (mh.isMasihHidup()) {
-            statusBadge.setText("Masih Hidup");
-            statusBadge.setBackground(BookTheme.ACCENT_TUMBUHAN_SOFT);
-            statusBadge.setForeground(BookTheme.ACCENT_TUMBUHAN);
+            statusInlineLabel.setText("\u25cf  Masih Hidup");
+            statusInlineLabel.setForeground(BookTheme.ACCENT_TUMBUHAN);
         } else {
-            statusBadge.setText("Mati");
-            statusBadge.setBackground(new Color(0xF6, 0xE4, 0xE1));
-            statusBadge.setForeground(new Color(0x9E, 0x2A, 0x2B));
+            statusInlineLabel.setText("\u25cf  Mati");
+            statusInlineLabel.setForeground(new Color(0x9E, 0x2A, 0x2B));
         }
-        badgeRow.revalidate();
-        badgeRow.repaint();
 
-        namaLabel.setText(mh.getNama());
+        namaTextArea.setText(mh.getNama());
         namaIlmiahLabel.setText(mh.getNamaIlmiah());
 
-        emblemLabel.setIcon(AssetLoader.getCategoryEmblemIcon(kelompok, 50));
-        emblemLabel.setToolTipText("Kategori: " + kelompok);
-        platePanel.setImage(AssetLoader.getSpeciesImage(mh));
+        photoPanel.setSpecimen(
+                AssetLoader.getSpeciesImage(mh),
+                AssetLoader.getCategoryEmblemIcon(kelompok, 46)
+        );
 
-        isiProfilBiologis(mh);
-        isiHabitatChips(mh);
-        isiTombolPerilaku(mh);
+        isiHabitatTags(mh);
+        isiSpecStrip(mh);
+        isiTabPerilaku(mh);
 
         jalankanAksi("Tumbuh", mh::tumbuh);
 
-        footerPageLabel.setText("Lembar Spesies #" + nomorHalaman);
+        footerPageLabel.setText("\u2014  Halaman " + nomorHalaman + "  \u2014");
 
+        updateWrapWidths();
         contentPanel.revalidate();
         contentPanel.repaint();
         scrollPane.getVerticalScrollBar().setValue(0);
     }
 
     /**
-     * Menjalankan aksi perilaku spesies via OutputCapture dan menampilkannya pada Catatan Lapangan.
+     * Menjalankan aksi perilaku spesies via OutputCapture dan menampilkannya pada jurnal bergaris.
      */
     public void jalankanAksi(String namaAksi, Runnable aksi) {
         this.activeActionName = namaAksi;
-        updateActiveActionButtons();
+        updateActiveTabVisuals();
 
         String hasil = OutputCapture.tangkap(aksi);
-        catatanTitleLabel.setText("Catatan Lapangan \u2014 " + namaAksi);
-        catatanTitleLabel.setForeground(currentAccent);
         catatanTextArea.setText(hasil.isEmpty() ? "(Tidak ada catatan output)" : hasil);
 
-        int availW = Math.max(360, contentPanel.getWidth() - 32);
-        catatanTextArea.setSize(new Dimension(availW, Short.MAX_VALUE));
-        catatanBox.invalidate();
+        journalPanel.setAccent(currentAccent);
+        updateWrapWidths();
+        journalPanel.invalidate();
         contentPanel.revalidate();
         contentPanel.repaint();
     }
 
-    private void updateActiveActionButtons() {
-        for (Map.Entry<String, JButton> entry : actionButtons.entrySet()) {
-            boolean isActive = entry.getKey().equals(activeActionName);
-            JButton btn = entry.getValue();
-            btn.setForeground(isActive ? Color.WHITE : currentAccent);
-            btn.putClientProperty("activeAction", isActive);
-            btn.repaint();
+    private void updateWrapWidths() {
+        int colW = contentPanel.getWidth();
+        if (colW <= 0) {
+            return;
         }
+        int leftHeroW = Math.max(150, colW - photoPanel.getPreferredSize().width - 24);
+        namaTextArea.setSize(new Dimension(leftHeroW, Short.MAX_VALUE));
+        namaIlmiahLabel.setSize(new Dimension(leftHeroW, Short.MAX_VALUE));
+        footnoteArea.setSize(new Dimension(Math.max(220, colW - 18), Short.MAX_VALUE));
+        catatanTextArea.setSize(new Dimension(Math.max(220, colW - 54), Short.MAX_VALUE));
     }
 
-    private void isiProfilBiologis(MahlukHidup mh) {
-        faktaGridPanel.removeAll();
-        int row = 0;
-
-        row = addSingleFactRow(row, "Usia / Berat",
-                NUM_FMT.format(mh.getUsia()) + " tahun  \u2022  " + NUM_FMT.format(mh.getBerat()) + " kg");
-
-        if (mh instanceof Hewan h) {
-            row = addSingleFactRow(row, "Jenis Makanan", h.getJenisMakanan().name());
-            row = addSingleFactRow(row, "Jenis Reproduksi", h.getJenisReproduksi().name());
-            if (h instanceof Aves aves) {
-                addSingleFactRow(row, "Kemampuan Terbang",
-                        aves.isKemampuanTerbang() ? "Ya (Dapat Terbang)" : "Tidak Terbang");
-            }
-        } else if (mh instanceof Tumbuhan t) {
-            row = addSingleFactRow(row, "Reproduksi", t.getJenisReproduksi().name());
-            row = addSingleFactRow(row, "Pertumbuhan", t.getJenisPertumbuhan().name());
-            row = addSingleFactRow(row, "Kebutuhan Air / Cahaya",
-                    t.getKebutuhanAir().name() + "  /  " + t.getKebutuhanCahaya().name());
-            if (t instanceof Angiospermae ang) {
-                addSingleFactRow(row, "Jenis Keping Biji", ang.getJenisKepingBiji().name());
-            } else if (t instanceof Gymnospermae gym) {
-                addSingleFactRow(row, "Jenis Strobilus", gym.getJenisStrobilus().name());
-            } else if (t instanceof Lumut lum) {
-                addSingleFactRow(row, "Pembuluh Angkut",
-                        lum.isMemilikiPembuluhAngkut() ? "Ada" : "Tidak Ada");
-            }
-        }
-        faktaGridPanel.revalidate();
-        faktaGridPanel.repaint();
-    }
-
-    private int addSingleFactRow(int row, String key, String value) {
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridy = row;
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(2, 4, 2, 10);
-
-        gbc.gridx = 0;
-        gbc.weightx = 0.0;
-        gbc.fill = GridBagConstraints.NONE;
-        JLabel kLbl = new JLabel(key + ":");
-        kLbl.setFont(BookTheme.FONT_SMALL);
-        kLbl.setForeground(BookTheme.INK_SECONDARY);
-        faktaGridPanel.add(kLbl, gbc);
-
-        gbc.gridx = 1;
-        gbc.weightx = 1.0;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        JLabel vLbl = new JLabel(value);
-        vLbl.setFont(BookTheme.FONT_BODY_BOLD);
-        vLbl.setForeground(BookTheme.INK_PRIMARY);
-        faktaGridPanel.add(vLbl, gbc);
-
-        return row + 1;
-    }
-
-    private void isiHabitatChips(MahlukHidup mh) {
+    private void isiHabitatTags(MahlukHidup mh) {
         habitatWrapPanel.removeAll();
         for (String hab : mh.getHabitat()) {
-            JButton chip = BookTheme.createActionButton(hab, BookTheme.ACCENT_HABITAT, false);
-            chip.setFont(BookTheme.FONT_SMALL);
-            chip.setBorder(BorderFactory.createEmptyBorder(3, 10, 3, 10));
-            chip.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            chip.setToolTipText("Buka daftar spesies di zona habitat " + hab);
-            chip.addActionListener(e -> {
+            JButton tag = createEditorialHabitatTag(hab);
+            tag.addActionListener(e -> {
                 if (onHabitatClicked != null) {
                     onHabitatClicked.accept(hab);
                 }
             });
-            habitatWrapPanel.add(chip);
+            habitatWrapPanel.add(tag);
         }
         habitatWrapPanel.revalidate();
         habitatWrapPanel.repaint();
     }
 
-    private void isiTombolPerilaku(MahlukHidup mh) {
-        actionButtonsPanel.removeAll();
-        actionButtons.clear();
-
-        tambahTombolAksi("Tumbuh", mh::tumbuh);
-        tambahTombolAksi("Berkembang Biak", mh::berkembangBiak);
-        tambahTombolAksi("Bernapas", mh::bernapas);
-        tambahTombolAksi("Respons", mh::meresponsRangsangan);
-
-        if (mh instanceof Hewan h) {
-            tambahTombolAksi("Makan", h::makan);
-            tambahTombolAksi("Bergerak", h::bergerak);
-            if (h instanceof Mamalia m) {
-                tambahTombolAksi("Menyusui Anak", m::menyusuiAnak);
-            } else if (h instanceof Reptilia r) {
-                tambahTombolAksi("Berganti Kulit", r::bergantiKulit);
-            }
-        } else if (mh instanceof Tumbuhan t) {
-            tambahTombolAksi("Fotosintesis", t::fotosintesis);
-            tambahTombolAksi("Serap Air", t::menyerapAir);
-            tambahTombolAksi("Serap Nutrisi", t::menyerapNutrisi);
-        }
-
-        actionButtonsPanel.revalidate();
-        actionButtonsPanel.repaint();
-    }
-
-    private void tambahTombolAksi(String label, Runnable aksi) {
-        JButton btn = new JButton(label) {
+    private JButton createEditorialHabitatTag(String hab) {
+        JButton btn = new JButton("\u2022 " + hab) {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                boolean active = Boolean.TRUE.equals(getClientProperty("activeAction"));
-                Color fill = active ? currentAccent : (getModel().isRollover() ? BookTheme.SELECTION_BG : BookTheme.PAPER_ALT);
-                Color borderCol = active ? currentAccent : BookTheme.PAPER_BORDER;
-                g2.setColor(fill);
+                boolean over = getModel().isRollover();
+                g2.setColor(over ? BookTheme.SELECTION_BG : new Color(0xF5, 0xEE, 0xE0, 175));
                 g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
-                g2.setColor(borderCol);
+                g2.setColor(over ? BookTheme.ACCENT_HABITAT : BookTheme.PAPER_BORDER);
                 g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
                 g2.dispose();
                 super.paintComponent(g);
             }
         };
         btn.setFont(BookTheme.FONT_SMALL);
-        btn.setForeground(currentAccent);
+        btn.setForeground(BookTheme.ACCENT_HABITAT);
         btn.setContentAreaFilled(false);
         btn.setFocusPainted(false);
         btn.setBorderPainted(false);
         btn.setOpaque(false);
         btn.setRolloverEnabled(true);
-        btn.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
+        btn.setBorder(BorderFactory.createEmptyBorder(2, 8, 2, 9));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.addActionListener(e -> jalankanAksi(label, aksi));
-        actionButtons.put(label, btn);
-        actionButtonsPanel.add(btn);
+        btn.setToolTipText("Lihat daftar penghuni zona " + hab);
+        return btn;
     }
 
-    private JPanel createRoundedCard() {
-        JPanel card = new JPanel() {
+    private void isiSpecStrip(MahlukHidup mh) {
+        List<SpecItem> items = new ArrayList<>();
+        items.add(new SpecItem("USIA", NUM_FMT.format(mh.getUsia()) + " thn"));
+        items.add(new SpecItem("BERAT", NUM_FMT.format(mh.getBerat()) + " kg"));
+
+        StringBuilder footnote = new StringBuilder();
+        if (mh instanceof Hewan h) {
+            items.add(new SpecItem("MAKANAN", BookTheme.formatEnumLabel(h.getJenisMakanan())));
+            items.add(new SpecItem("REPRODUKSI", BookTheme.formatEnumLabel(h.getJenisReproduksi())));
+            if (h instanceof Aves aves) {
+                footnote.append("Kemampuan Terbang: ")
+                        .append(aves.isKemampuanTerbang() ? "Dapat Terbang" : "Tidak Terbang");
+            }
+        } else if (mh instanceof Tumbuhan t) {
+            items.add(new SpecItem("REPRODUKSI", BookTheme.formatEnumLabel(t.getJenisReproduksi())));
+            items.add(new SpecItem("PERTUMBUHAN", BookTheme.formatEnumLabel(t.getJenisPertumbuhan())));
+            footnote.append("Kebutuhan Air: ").append(BookTheme.formatEnumLabel(t.getKebutuhanAir()))
+                    .append("   \u00b7   Cahaya: ").append(BookTheme.formatEnumLabel(t.getKebutuhanCahaya()));
+            if (t instanceof Angiospermae ang) {
+                footnote.append("   \u00b7   Keping Biji: ").append(BookTheme.formatEnumLabel(ang.getJenisKepingBiji()));
+            } else if (t instanceof Gymnospermae gym) {
+                footnote.append("   \u00b7   Strobilus: ").append(BookTheme.formatEnumLabel(gym.getJenisStrobilus()));
+            } else if (t instanceof Lumut lum) {
+                footnote.append("   \u00b7   Pembuluh Angkut: ")
+                        .append(lum.isMemilikiPembuluhAngkut() ? "Ada" : "Tidak Ada");
+            }
+        }
+
+        specStrip.setItems(items);
+        String noteStr = footnote.toString();
+        footnoteArea.setText(noteStr);
+        footnoteArea.setVisible(!noteStr.isEmpty());
+    }
+
+    private void isiTabPerilaku(MahlukHidup mh) {
+        actionTabsPanel.removeAll();
+        actionTabs.clear();
+
+        tambahTabPerilaku("Tumbuh", mh::tumbuh);
+        tambahTabPerilaku("Berkembang Biak", mh::berkembangBiak);
+        tambahTabPerilaku("Bernapas", mh::bernapas);
+        tambahTabPerilaku("Respons", mh::meresponsRangsangan);
+
+        if (mh instanceof Hewan h) {
+            tambahTabPerilaku("Makan", h::makan);
+            tambahTabPerilaku("Bergerak", h::bergerak);
+            if (h instanceof Mamalia m) {
+                tambahTabPerilaku("Menyusui Anak", m::menyusuiAnak);
+            } else if (h instanceof Reptilia r) {
+                tambahTabPerilaku("Berganti Kulit", r::bergantiKulit);
+            }
+        } else if (mh instanceof Tumbuhan t) {
+            tambahTabPerilaku("Fotosintesis", t::fotosintesis);
+            tambahTabPerilaku("Serap Air", t::menyerapAir);
+            tambahTabPerilaku("Serap Nutrisi", t::menyerapNutrisi);
+        }
+
+        actionTabsPanel.revalidate();
+        actionTabsPanel.repaint();
+    }
+
+    private void tambahTabPerilaku(String label, Runnable aksi) {
+        JButton tab = new JButton(label) {
             @Override
             protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(BookTheme.PAPER_ALT);
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.setColor(BookTheme.PAPER_BORDER);
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 8, 8);
-                g2.dispose();
                 super.paintComponent(g);
+                boolean active = Boolean.TRUE.equals(getClientProperty("activeTab"));
+                boolean hover = getModel().isRollover();
+                if (active || hover) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(active ? currentAccent : new Color(0x8C, 0x7B, 0x6B, 140));
+                    int lineH = active ? 2 : 1;
+                    g2.fillRect(0, getHeight() - lineH, getWidth(), lineH);
+                    g2.dispose();
+                }
             }
         };
-        card.setOpaque(false);
-        card.setAlignmentX(Component.LEFT_ALIGNMENT);
-        card.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
-        return card;
+        tab.setFont(BookTheme.FONT_BODY);
+        tab.setForeground(BookTheme.INK_SECONDARY);
+        tab.setContentAreaFilled(false);
+        tab.setFocusPainted(false);
+        tab.setBorderPainted(false);
+        tab.setOpaque(false);
+        tab.setRolloverEnabled(true);
+        tab.setBorder(BorderFactory.createEmptyBorder(2, 1, 5, 3));
+        tab.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        tab.addActionListener(e -> jalankanAksi(label, aksi));
+        actionTabs.put(label, tab);
+        actionTabsPanel.add(tab);
+    }
+
+    private void updateActiveTabVisuals() {
+        for (Map.Entry<String, JButton> entry : actionTabs.entrySet()) {
+            boolean isActive = entry.getKey().equals(activeActionName);
+            JButton tab = entry.getValue();
+            tab.putClientProperty("activeTab", isActive);
+            tab.setFont(isActive ? BookTheme.FONT_BODY_BOLD : BookTheme.FONT_BODY);
+            tab.setForeground(isActive ? currentAccent : BookTheme.INK_SECONDARY);
+            tab.revalidate();
+            tab.repaint();
+        }
+    }
+
+    private record SpecItem(String label, String value) {
+    }
+
+    /**
+     * Panel foto bergaya foto kolektor klasik yang miring -2.2° dengan pita perekat atas
+     * dan stiker emblem kategori menempel tumpang-tindih di pojok kanan atas.
+     */
+    private static final class MountedPhotoPanel extends JPanel {
+        private BufferedImage photo;
+        private ImageIcon emblem;
+
+        MountedPhotoPanel() {
+            setOpaque(false);
+            setPreferredSize(new Dimension(202, 152));
+            setMinimumSize(new Dimension(184, 140));
+        }
+
+        void setSpecimen(BufferedImage photo, ImageIcon emblem) {
+            this.photo = photo;
+            this.emblem = emblem;
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+
+            int w = getWidth();
+            int h = getHeight();
+            int matW = Math.min(170, w - 26);
+            int matH = Math.min(126, h - 22);
+            int matX = 6;
+            int matY = 14;
+            double cx = matX + matW / 2.0;
+            double cy = matY + matH / 2.0;
+
+            Graphics2D rot = (Graphics2D) g2.create();
+            rot.rotate(Math.toRadians(-2.2), cx, cy);
+
+            // Bayangan lembut di bawah foto
+            rot.setColor(new Color(0x2B, 0x21, 0x18, 36));
+            rot.fillRoundRect(matX + 3, matY + 4, matW, matH, 5, 5);
+
+            // Mat kertas kolektor (#FFFDF9) dengan margin bawah lebih lebar
+            rot.setColor(new Color(0xFF, 0xFD, 0xF9));
+            rot.fillRoundRect(matX, matY, matW, matH, 4, 4);
+            rot.setColor(BookTheme.PAGE_EDGE_LINE);
+            rot.setStroke(new BasicStroke(1.0f));
+            rot.drawRoundRect(matX, matY, matW, matH, 4, 4);
+
+            int padSide = 6;
+            int padBottom = 11;
+            int ix = matX + padSide;
+            int iy = matY + padSide;
+            int iw = matW - 2 * padSide;
+            int ih = matH - padSide - padBottom;
+
+            if (photo != null) {
+                RoundRectangle2D.Float clip = new RoundRectangle2D.Float(ix, iy, iw, ih, 3, 3);
+                rot.setClip(clip);
+                double scale = Math.max(iw / (double) photo.getWidth(), ih / (double) photo.getHeight());
+                int dw = (int) Math.round(photo.getWidth() * scale);
+                int dh = (int) Math.round(photo.getHeight() * scale);
+                int dx = ix + (iw - dw) / 2;
+                int dy = iy + (ih - dh) / 2;
+                rot.drawImage(photo, dx, dy, dw, dh, null);
+                rot.setClip(null);
+            } else {
+                rot.setColor(BookTheme.PAPER_ALT);
+                rot.fillRect(ix, iy, iw, ih);
+            }
+
+            rot.setColor(new Color(0x8C, 0x7B, 0x6B, 140));
+            rot.setStroke(new BasicStroke(0.8f));
+            rot.drawRect(ix, iy, iw, ih);
+
+            // Strip pita arsip tipis di bagian atas tengah foto
+            rot.setColor(new Color(0xE8, 0xDF, 0xCE, 195));
+            rot.fillRect((int) cx - 18, matY - 5, 36, 10);
+            rot.setColor(new Color(0xCB, 0xBF, 0xAA, 170));
+            rot.drawRect((int) cx - 18, matY - 5, 36, 10);
+
+            rot.dispose();
+
+            // Stiker emblem kategori tegak menempel tumpang-tindih di pojok kanan atas foto
+            if (emblem != null) {
+                int ew = emblem.getIconWidth();
+                int eh = emblem.getIconHeight();
+                int ex = Math.min(w - ew - 2, matX + matW - (ew / 2) - 4);
+                int ey = Math.max(2, matY - 12);
+
+                g2.setColor(new Color(0x2B, 0x21, 0x18, 42));
+                g2.fillOval(ex + 2, ey + 3, ew, eh);
+                emblem.paintIcon(this, g2, ex, ey);
+            }
+
+            g2.dispose();
+        }
+    }
+
+    /**
+     * Strip fakta biologis terbuka bergaya editorial (tanpa kotak border persegi).
+     */
+    private static final class EditorialSpecStrip extends JPanel {
+        private List<SpecItem> items = List.of();
+
+        EditorialSpecStrip() {
+            setOpaque(false);
+            setPreferredSize(new Dimension(380, 48));
+            setMinimumSize(new Dimension(240, 46));
+            setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
+        }
+
+        void setItems(List<SpecItem> items) {
+            this.items = (items != null) ? items : List.of();
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+
+            // Garis atas & bawah ganda ala halaman ensiklopedia
+            g2.setColor(BookTheme.PAPER_BORDER);
+            g2.setStroke(new BasicStroke(1.0f));
+            g2.drawLine(0, 1, w - 1, 1);
+            g2.drawLine(0, h - 2, w - 1, h - 2);
+
+            g2.setColor(new Color(0xDC, 0xD1, 0xBC, 140));
+            g2.drawLine(0, 4, w - 1, 4);
+            g2.drawLine(0, h - 5, w - 1, h - 5);
+
+            int n = items.size();
+            if (n > 0) {
+                double colW = w / (double) n;
+                for (int i = 0; i < n; i++) {
+                    SpecItem item = items.get(i);
+                    int x0 = (int) Math.round(i * colW);
+                    int x1 = (int) Math.round((i + 1) * colW);
+                    int cellW = x1 - x0;
+
+                    if (i > 0) {
+                        g2.setColor(new Color(0xDC, 0xD1, 0xBC, 160));
+                        g2.drawLine(x0, 9, x0, h - 10);
+                    }
+
+                    g2.setFont(BookTheme.FONT_KICKER);
+                    FontMetrics kFm = g2.getFontMetrics();
+                    int kx = x0 + Math.max(4, (cellW - kFm.stringWidth(item.label())) / 2);
+                    g2.setColor(BookTheme.INK_MUTED);
+                    g2.drawString(item.label(), kx, 19);
+
+                    g2.setFont(BookTheme.FONT_STAT_VALUE);
+                    FontMetrics vFm = g2.getFontMetrics();
+                    String val = item.value();
+                    int vx = x0 + Math.max(4, (cellW - vFm.stringWidth(val)) / 2);
+                    g2.setColor(BookTheme.INK_PRIMARY);
+                    g2.drawString(val, vx, 36);
+                }
+            }
+
+            g2.dispose();
+        }
+    }
+
+    /**
+     * Panel catatan lapangan bergaris tipis ala buku catatan naturalis dengan tanda kutip dekoratif.
+     */
+    private static final class RuledJournalPanel extends JPanel {
+        private Color accent = BookTheme.ACCENT_HEWAN;
+
+        RuledJournalPanel() {
+            super(new BorderLayout());
+            setOpaque(false);
+        }
+
+        void setAccent(Color accent) {
+            if (accent != null) {
+                this.accent = accent;
+            }
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+
+            // Tanda kutip pembuka dekoratif besar & lembut
+            g2.setFont(new Font("Georgia", Font.BOLD, 42));
+            g2.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), 42));
+            g2.drawString("\u201c", 2, 34);
+
+            // Garis catatan tipis selaras tinggi baris FONT_JOURNAL
+            FontMetrics fm = g2.getFontMetrics(BookTheme.FONT_JOURNAL);
+            int lineH = Math.max(18, fm.getHeight());
+            int firstRuleY = 4 + fm.getAscent() + 3;
+            g2.setColor(new Color(0xDC, 0xD1, 0xBC, 125));
+            g2.setStroke(new BasicStroke(0.8f));
+            for (int y = firstRuleY; y < h - 4; y += lineH) {
+                g2.drawLine(26, y, w - 4, y);
+            }
+
+            g2.dispose();
+        }
     }
 
     /**
      * Panel kolom yang melacak lebar viewport scroll pane agar text area dan wrap layout
      * membungkus baris sesuai lebar halaman kanan tanpa scroll horizontal.
      */
-    private static final class ScrollableColumnPanel extends JPanel implements Scrollable {
+    private final class ScrollableColumnPanel extends JPanel implements Scrollable {
+        @Override
+        public void doLayout() {
+            updateWrapWidths();
+            super.doLayout();
+        }
+
         @Override
         public Dimension getPreferredScrollableViewportSize() {
             return getPreferredSize();
@@ -573,82 +790,6 @@ public class RightDetailPage extends JPanel {
                 dim.height += rowHeight + insets.top + insets.bottom + getVgap() * 2;
                 return dim;
             }
-        }
-    }
-
-    /**
-     * Bingkai plat foto spesimen bergaya ensiklopedia klasik dengan mat kertas krem dan garis sepia ganda.
-     */
-    private static final class IllustrationPlatePanel extends JPanel {
-        private BufferedImage image;
-
-        IllustrationPlatePanel() {
-            setOpaque(false);
-            setPreferredSize(new Dimension(380, 152));
-            setMinimumSize(new Dimension(240, 140));
-            setMaximumSize(new Dimension(Integer.MAX_VALUE, 156));
-        }
-
-        void setImage(BufferedImage image) {
-            this.image = image;
-            repaint();
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-
-            int w = getWidth();
-            int h = getHeight();
-            if (w <= 20 || h <= 20) {
-                g2.dispose();
-                return;
-            }
-
-            // Ukuran plat foto proporsional di tengah halaman kanan
-            int plateW = Math.min(w - 4, 244);
-            int plateH = h - 4;
-            int px = (w - plateW) / 2;
-            int py = 2;
-
-            // Mat kertas krem hangat & garis tepi ganda ala plat buku ensiklopedia
-            g2.setColor(new Color(0xFF, 0xFD, 0xF8));
-            g2.fillRoundRect(px, py, plateW, plateH, 8, 8);
-            g2.setStroke(new BasicStroke(1.0f));
-            g2.setColor(BookTheme.PAPER_BORDER);
-            g2.drawRoundRect(px, py, plateW, plateH, 8, 8);
-
-            int inset = 6;
-            int ix = px + inset;
-            int iy = py + inset;
-            int iw = plateW - 2 * inset;
-            int ih = plateH - 2 * inset;
-
-            if (image != null) {
-                RoundRectangle2D.Float clip = new RoundRectangle2D.Float(ix, iy, iw, ih, 5, 5);
-                g2.setClip(clip);
-
-                double scale = Math.max(iw / (double) image.getWidth(), ih / (double) image.getHeight());
-                int dw = (int) Math.round(image.getWidth() * scale);
-                int dh = (int) Math.round(image.getHeight() * scale);
-                int dx = ix + (iw - dw) / 2;
-                int dy = iy + (ih - dh) / 2;
-                g2.drawImage(image, dx, dy, dw, dh, null);
-                g2.setClip(null);
-            } else {
-                g2.setColor(BookTheme.PAPER_ALT);
-                g2.fillRoundRect(ix, iy, iw, ih, 5, 5);
-            }
-
-            g2.setColor(new Color(0x8C, 0x7B, 0x6B, 140));
-            g2.setStroke(new BasicStroke(0.9f));
-            g2.drawRoundRect(ix, iy, iw, ih, 5, 5);
-
-            g2.dispose();
         }
     }
 }

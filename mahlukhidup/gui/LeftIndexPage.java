@@ -12,6 +12,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.DefaultListModel;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -30,7 +31,11 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.FontMetrics;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.RenderingHints;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -38,8 +43,9 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Halaman kiri buku ensiklopedia: judul buku, pencarian dengan DataTidakDitemukanException,
- * filter kelompok, daftar indeks spesies/habitat, dan navigasi halaman.
+ * Halaman kiri buku ensiklopedia: header klasik terpusat, pencarian,
+ * filter kelompok, daftar isi bergaya buku dengan titik penuntun (dotted leader),
+ * serta navigasi halaman.
  */
 public class LeftIndexPage extends JPanel {
 
@@ -87,70 +93,85 @@ public class LeftIndexPage extends JPanel {
         this.onSpeciesSelected = onSpeciesSelected;
 
         setOpaque(false);
-        setLayout(new BorderLayout(0, 10));
+        setLayout(new BorderLayout(0, 8));
 
-        // 1. Header & Controls (NORTH)
+        // 1. Editorial Book Header (NORTH)
         JPanel northPanel = new JPanel();
         northPanel.setOpaque(false);
         northPanel.setLayout(new BoxLayout(northPanel, BoxLayout.Y_AXIS));
 
-        JLabel titleLabel = new JLabel("ENSIKLOPEDIA MAKHLUK HIDUP");
-        titleLabel.setFont(BookTheme.FONT_BOOK_TITLE);
-        titleLabel.setForeground(BookTheme.INK_PRIMARY);
-        titleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        titleLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
-        northPanel.add(titleLabel);
+        JLabel kickerLabel = new JLabel("A T L A S   B I O L O G I", SwingConstants.CENTER);
+        kickerLabel.setFont(BookTheme.FONT_KICKER);
+        kickerLabel.setForeground(BookTheme.INK_MUTED);
+        kickerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        kickerLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 16));
+        northPanel.add(kickerLabel);
 
         northPanel.add(Box.createVerticalStrut(2));
 
-        subtitleLabel = new JLabel("Indeks Lengkap \u2022 27 Spesies");
+        JLabel titleLabel = new JLabel("Ensiklopedia Makhluk Hidup", SwingConstants.CENTER);
+        titleLabel.setFont(BookTheme.FONT_BOOK_TITLE);
+        titleLabel.setForeground(BookTheme.INK_PRIMARY);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titleLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 26));
+        northPanel.add(titleLabel);
+
+        northPanel.add(Box.createVerticalStrut(4));
+
+        var ornament = BookTheme.createOrnamentalDivider(BookTheme.GOLD_FOIL);
+        ornament.setAlignmentX(Component.CENTER_ALIGNMENT);
+        northPanel.add(ornament);
+
+        northPanel.add(Box.createVerticalStrut(2));
+
+        subtitleLabel = new JLabel("Indeks Lengkap  \u00b7  27 Spesies", SwingConstants.CENTER);
         subtitleLabel.setFont(BookTheme.FONT_SMALL);
         subtitleLabel.setForeground(BookTheme.INK_SECONDARY);
-        subtitleLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        subtitleLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 20));
+        subtitleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        subtitleLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 18));
         northPanel.add(subtitleLabel);
 
-        northPanel.add(Box.createVerticalStrut(8));
-        JComponentDividerWrap.addDivider(northPanel);
         northPanel.add(Box.createVerticalStrut(8));
 
         controlsPanel = new JPanel();
         controlsPanel.setOpaque(false);
         controlsPanel.setLayout(new BoxLayout(controlsPanel, BoxLayout.Y_AXIS));
-        controlsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        controlsPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        // Search row
-        JPanel searchRow = new JPanel(new BorderLayout(6, 0));
+        // Minimalist bottom-rule search row
+        JPanel searchRow = new JPanel(new BorderLayout(8, 0));
         searchRow.setOpaque(false);
-        searchRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        searchRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        searchRow.setAlignmentX(Component.CENTER_ALIGNMENT);
+        searchRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
 
         searchField = new JTextField();
+        searchField.setOpaque(false);
         searchField.setFont(BookTheme.FONT_BODY);
         searchField.setForeground(BookTheme.INK_PRIMARY);
-        searchField.setBackground(Color.WHITE);
         searchField.setCaretColor(BookTheme.INK_PRIMARY);
-        searchField.setToolTipText("Ketik nama spesies persis (mis. Komodo Dragon)");
+        searchField.setToolTipText("Cari nama spesies persis (mis. Komodo Dragon)");
         searchField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BookTheme.PAPER_BORDER, 1, true),
-                BorderFactory.createEmptyBorder(4, 8, 4, 8)
+                BorderFactory.createMatteBorder(0, 0, 1, 0, BookTheme.INK_MUTED),
+                BorderFactory.createEmptyBorder(3, 4, 3, 4)
         ));
         searchField.addActionListener(e -> jalankanPencarian());
 
         JButton searchBtn = BookTheme.createActionButton("Cari", BookTheme.ACCENT_SEMUA, true);
+        searchBtn.setFont(BookTheme.FONT_SMALL);
+        searchBtn.setBorder(BorderFactory.createEmptyBorder(4, 12, 4, 12));
         searchBtn.addActionListener(e -> jalankanPencarian());
 
         searchRow.add(searchField, BorderLayout.CENTER);
         searchRow.add(searchBtn, BorderLayout.EAST);
         controlsPanel.add(searchRow);
 
-        controlsPanel.add(Box.createVerticalStrut(8));
+        controlsPanel.add(Box.createVerticalStrut(6));
 
         // Filter row
         JPanel filterRow = new JPanel(new BorderLayout(6, 0));
         filterRow.setOpaque(false);
-        filterRow.setAlignmentX(Component.LEFT_ALIGNMENT);
-        filterRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        filterRow.setAlignmentX(Component.CENTER_ALIGNMENT);
+        filterRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
 
         JPanel leftFilter = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         leftFilter.setOpaque(false);
@@ -160,7 +181,7 @@ public class LeftIndexPage extends JPanel {
 
         kelompokCombo = new JComboBox<>();
         kelompokCombo.setFont(BookTheme.FONT_SMALL);
-        kelompokCombo.setBackground(Color.WHITE);
+        kelompokCombo.setBackground(BookTheme.PAPER_BG);
         kelompokCombo.setForeground(BookTheme.INK_PRIMARY);
         kelompokCombo.addActionListener(e -> {
             if (!updatingControls) {
@@ -171,7 +192,7 @@ public class LeftIndexPage extends JPanel {
         leftFilter.add(kelompokCombo);
 
         countLabel = new JLabel("27 entri");
-        countLabel.setFont(BookTheme.FONT_SMALL);
+        countLabel.setFont(new Font("Georgia", Font.ITALIC, 11));
         countLabel.setForeground(BookTheme.INK_MUTED);
         countLabel.setHorizontalAlignment(SwingConstants.RIGHT);
 
@@ -204,14 +225,15 @@ public class LeftIndexPage extends JPanel {
 
         JPanel topHab = new JPanel(new BorderLayout(0, 6));
         topHab.setOpaque(false);
-        JLabel habTitle = new JLabel("Zona Habitat Terdaftar:");
-        habTitle.setFont(BookTheme.FONT_SECTION);
-        habTitle.setForeground(BookTheme.INK_PRIMARY);
+        JLabel habTitle = new JLabel("ZONA HABITAT TERDAFTAR");
+        habTitle.setFont(BookTheme.FONT_KICKER);
+        habTitle.setForeground(BookTheme.INK_MUTED);
         topHab.add(habTitle, BorderLayout.NORTH);
 
         habitatList.setOpaque(false);
+        habitatList.setFixedCellHeight(32);
         habitatList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        habitatList.setCellRenderer(new HabitatCellRenderer());
+        habitatList.setCellRenderer(new HabitatTocRenderer());
         habitatList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && currentTab == BookSpreadPanel.BookmarkTab.HABITAT) {
                 String hab = habitatList.getSelectedValue();
@@ -268,7 +290,6 @@ public class LeftIndexPage extends JPanel {
 
         add(footerPanel, BorderLayout.SOUTH);
 
-        // Isi awal data habitat & spesies
         populateHabitatModel();
         applyBookmarkTab(BookSpreadPanel.BookmarkTab.SEMUA);
     }
@@ -289,7 +310,7 @@ public class LeftIndexPage extends JPanel {
         if (tab == BookSpreadPanel.BookmarkTab.HABITAT) {
             controlsPanel.setVisible(false);
             int totalZona = habitatModel.size();
-            subtitleLabel.setText("Indeks Zona Habitat \u2022 " + totalZona + " Zona");
+            subtitleLabel.setText("Indeks Zona Habitat  \u00b7  " + totalZona + " Zona");
             centerCards.show(centerPanel, CARD_HABITAT);
             if (!habitatModel.isEmpty()) {
                 if (habitatList.getSelectedIndex() < 0) {
@@ -481,10 +502,10 @@ public class LeftIndexPage extends JPanel {
 
     private void updateSubtitleForTab(int shownCount) {
         switch (currentTab) {
-            case HEWAN -> subtitleLabel.setText("Kingdom Animalia \u2022 " + shownCount + " Spesies");
-            case TUMBUHAN -> subtitleLabel.setText("Kingdom Plantae \u2022 " + shownCount + " Spesies");
-            case HABITAT -> subtitleLabel.setText("Indeks Zona Habitat \u2022 " + habitatModel.size() + " Zona");
-            default -> subtitleLabel.setText("Indeks Lengkap \u2022 " + shownCount + " Spesies");
+            case HEWAN -> subtitleLabel.setText("Kingdom Animalia  \u00b7  " + shownCount + " Spesies");
+            case TUMBUHAN -> subtitleLabel.setText("Kingdom Plantae  \u00b7  " + shownCount + " Spesies");
+            case HABITAT -> subtitleLabel.setText("Indeks Zona Habitat  \u00b7  " + habitatModel.size() + " Zona");
+            default -> subtitleLabel.setText("Indeks Lengkap  \u00b7  " + shownCount + " Spesies");
         }
     }
 
@@ -546,67 +567,53 @@ public class LeftIndexPage extends JPanel {
     private void configureSpeciesList(JList<MahlukHidup> list) {
         list.setOpaque(false);
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        list.setFixedCellHeight(50);
-        list.setCellRenderer(new SpeciesCellRenderer());
+        list.setFixedCellHeight(46);
+        list.setCellRenderer(new TocSpeciesCellRenderer());
     }
 
-    private static final class JComponentDividerWrap {
-        static void addDivider(JPanel parent) {
-            var div = BookTheme.createDivider();
-            div.setAlignmentX(Component.LEFT_ALIGNMENT);
-            parent.add(div);
+    private static String fitText(FontMetrics fm, String text, int maxWidth) {
+        if (maxWidth <= 12) {
+            return "";
+        }
+        if (fm.stringWidth(text) <= maxWidth) {
+            return text;
+        }
+        String ellipsis = "\u2026";
+        int ellW = fm.stringWidth(ellipsis);
+        int end = text.length();
+        while (end > 1 && fm.stringWidth(text.substring(0, end)) + ellW > maxWidth) {
+            end--;
+        }
+        return text.substring(0, end) + ellipsis;
+    }
+
+    private static void drawDottedLeader(Graphics2D g2, int startX, int endX, int baselineY) {
+        if (endX - startX < 10) {
+            return;
+        }
+        g2.setColor(new Color(0x8C, 0x7B, 0x6B, 145));
+        for (int x = startX; x <= endX; x += 6) {
+            g2.fillOval(x, baselineY - 2, 2, 2);
         }
     }
 
     /**
-     * Renderer custom untuk item daftar spesies pada halaman indeks buku.
+     * Renderer daftar isi bergaya buku klasik: emblem bundar, nama serif,
+     * garis titik-titik (dotted leader), dan nomor halaman rata kanan tanpa belang tabel.
      */
-    private static final class SpeciesCellRenderer implements ListCellRenderer<MahlukHidup> {
-        private final JPanel row = new JPanel(new BorderLayout(8, 0)) {
-            @Override
-            public void setBounds(int x, int y, int width, int height) {
-                super.setBounds(x, y, width, height);
-                doLayout();
-            }
+    private static final class TocSpeciesCellRenderer extends JPanel implements ListCellRenderer<MahlukHidup> {
+        private static final Font FONT_NAME = new Font("Georgia", Font.BOLD, 12);
+        private static final Font FONT_SCI = new Font("Georgia", Font.ITALIC, 11);
+        private static final Font FONT_GROUP = new Font("Segoe UI", Font.PLAIN, 10);
+        private static final Font FONT_NUM = new Font("Georgia", Font.ITALIC, 12);
 
-            @Override
-            public void doLayout() {
-                super.doLayout();
-                textCol.doLayout();
-                badgeWrap.doLayout();
-            }
-        };
-        private final JPanel textCol = new JPanel();
-        private final JLabel nameLbl = new JLabel();
-        private final JLabel sciLbl = new JLabel();
-        private final JPanel badgeWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 6));
-        private final JLabel badgeLbl = BookTheme.createBadge("", BookTheme.PAPER_ALT, BookTheme.INK_SECONDARY);
+        private MahlukHidup value;
+        private int rowIndex;
+        private boolean selected;
 
-        SpeciesCellRenderer() {
-            textCol.setOpaque(false);
-            textCol.setLayout(new GridLayout(2, 1, 0, 1));
-
-            nameLbl.setFont(BookTheme.FONT_BODY_BOLD);
-            nameLbl.setForeground(BookTheme.INK_PRIMARY);
-            sciLbl.setFont(new Font("Georgia", Font.ITALIC, 11));
-            sciLbl.setForeground(BookTheme.INK_SECONDARY);
-
-            textCol.add(nameLbl);
-            textCol.add(sciLbl);
-
-            badgeWrap.setOpaque(false);
-            badgeWrap.add(badgeLbl);
-
-            iconLbl.setPreferredSize(new Dimension(32, 32));
-            iconLbl.setHorizontalAlignment(SwingConstants.CENTER);
-            iconLbl.setVerticalAlignment(SwingConstants.CENTER);
-
-            row.add(iconLbl, BorderLayout.WEST);
-            row.add(textCol, BorderLayout.CENTER);
-            row.add(badgeWrap, BorderLayout.EAST);
+        TocSpeciesCellRenderer() {
+            setOpaque(false);
         }
-
-        private final JLabel iconLbl = new JLabel();
 
         @Override
         public Component getListCellRendererComponent(
@@ -616,65 +623,101 @@ public class LeftIndexPage extends JPanel {
                 boolean isSelected,
                 boolean cellHasFocus
         ) {
+            this.value = value;
+            this.rowIndex = index;
+            this.selected = isSelected;
+            return this;
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (value == null) {
+                return;
+            }
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
             boolean isHewan = value instanceof Hewan;
             Color accent = isHewan ? BookTheme.ACCENT_HEWAN : BookTheme.ACCENT_TUMBUHAN;
-            Color soft = isHewan ? BookTheme.ACCENT_HEWAN_SOFT : BookTheme.ACCENT_TUMBUHAN_SOFT;
+
+            if (selected) {
+                g2.setColor(new Color(0xED, 0xE3, 0xD0, 185));
+                g2.fillRoundRect(2, 2, w - 6, h - 4, 8, 8);
+                g2.setColor(accent);
+                g2.fillRoundRect(2, 5, 3, h - 10, 3, 3);
+            }
 
             String kelompok = DataSpesies.getKelompok(value);
-            iconLbl.setIcon(AssetLoader.getCategoryEmblemIcon(kelompok, 28));
-
-            nameLbl.setText(value.getNama());
-            sciLbl.setText(value.getNamaIlmiah());
-
-            badgeLbl.setText(kelompok);
-            badgeLbl.setBackground(soft);
-            badgeLbl.setForeground(accent);
-
-            if (isSelected) {
-                row.setOpaque(true);
-                row.setBackground(BookTheme.SELECTION_BG);
-                row.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(0, 3, 1, 0, accent),
-                        BorderFactory.createEmptyBorder(6, 6, 5, 8)
-                ));
-            } else {
-                row.setOpaque(index % 2 == 1);
-                row.setBackground(BookTheme.PAPER_ALT);
-                row.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xDC, 0xD1, 0xBC, 110)),
-                        BorderFactory.createEmptyBorder(6, 9, 5, 8)
-                ));
+            ImageIcon emblem = AssetLoader.getCategoryEmblemIcon(kelompok, 26);
+            if (emblem != null) {
+                int ey = (h - 26) / 2;
+                emblem.paintIcon(this, g2, 11, ey);
             }
-            iconLbl.invalidate();
-            badgeLbl.invalidate();
-            nameLbl.invalidate();
-            sciLbl.invalidate();
-            badgeWrap.invalidate();
-            textCol.invalidate();
-            row.invalidate();
-            return row;
+
+            int textX = 45;
+            String pageStr = String.format("%02d", rowIndex + 1);
+            g2.setFont(FONT_NUM);
+            FontMetrics numFm = g2.getFontMetrics();
+            int numW = numFm.stringWidth(pageStr);
+            int numX = w - 12 - numW;
+
+            // Baris 1: Nama Spesies + Dotted Leader + Nomor Halaman
+            g2.setFont(FONT_NAME);
+            FontMetrics nameFm = g2.getFontMetrics();
+            int maxNameW = Math.max(40, numX - 10 - textX);
+            String nameStr = fitText(nameFm, value.getNama(), maxNameW);
+            int nameW = nameFm.stringWidth(nameStr);
+
+            int line1Y = 19;
+            g2.setColor(BookTheme.INK_PRIMARY);
+            g2.drawString(nameStr, textX, line1Y);
+
+            drawDottedLeader(g2, textX + nameW + 7, numX - 8, line1Y);
+
+            g2.setFont(FONT_NUM);
+            g2.setColor(selected ? accent : BookTheme.INK_MUTED);
+            g2.drawString(pageStr, numX, line1Y);
+
+            // Baris 2: Nama Ilmiah + Kelompok Inline
+            int line2Y = 36;
+            String sepAndGroup = "  \u00b7  " + kelompok;
+            g2.setFont(FONT_GROUP);
+            FontMetrics grpFm = g2.getFontMetrics();
+            int grpW = grpFm.stringWidth(sepAndGroup);
+
+            g2.setFont(FONT_SCI);
+            FontMetrics sciFm = g2.getFontMetrics();
+            int maxSciW = Math.max(40, (w - 14) - textX - grpW);
+            String sciStr = fitText(sciFm, value.getNamaIlmiah(), maxSciW);
+            int sciW = sciFm.stringWidth(sciStr);
+
+            g2.setColor(BookTheme.INK_SECONDARY);
+            g2.drawString(sciStr, textX, line2Y);
+
+            g2.setFont(FONT_GROUP);
+            g2.setColor(accent);
+            g2.drawString(sepAndGroup, textX + sciW, line2Y);
+
+            g2.dispose();
         }
     }
 
     /**
-     * Renderer custom untuk daftar zona habitat beserta jumlah spesimennya.
+     * Renderer daftar zona habitat bergaya gazetteer klasik dengan titik penuntun.
      */
-    private final class HabitatCellRenderer implements ListCellRenderer<String> {
-        private final JPanel row = new JPanel(new BorderLayout(8, 0)) {
-            @Override
-            public void setBounds(int x, int y, int width, int height) {
-                super.setBounds(x, y, width, height);
-                doLayout();
-            }
-        };
-        private final JLabel nameLbl = new JLabel();
-        private final JLabel countBadge = BookTheme.createBadge("", BookTheme.ACCENT_HABITAT_SOFT, BookTheme.ACCENT_HABITAT);
+    private final class HabitatTocRenderer extends JPanel implements ListCellRenderer<String> {
+        private final Font fontName = new Font("Georgia", Font.BOLD, 12);
+        private final Font fontCount = new Font("Georgia", Font.ITALIC, 11);
 
-        HabitatCellRenderer() {
-            nameLbl.setFont(BookTheme.FONT_BODY_BOLD);
-            nameLbl.setForeground(BookTheme.INK_PRIMARY);
-            row.add(nameLbl, BorderLayout.CENTER);
-            row.add(countBadge, BorderLayout.EAST);
+        private String zoneName;
+        private boolean selected;
+
+        HabitatTocRenderer() {
+            setOpaque(false);
         }
 
         @Override
@@ -685,29 +728,56 @@ public class LeftIndexPage extends JPanel {
                 boolean isSelected,
                 boolean cellHasFocus
         ) {
-            int jumlah = pusat.getZonaHabitat().getOrDefault(value, List.of()).size();
-            nameLbl.setText(value);
-            countBadge.setText(jumlah + " spesies");
+            this.zoneName = value;
+            this.selected = isSelected;
+            return this;
+        }
 
-            if (isSelected) {
-                row.setOpaque(true);
-                row.setBackground(BookTheme.SELECTION_BG);
-                row.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(0, 3, 1, 0, BookTheme.ACCENT_HABITAT),
-                        BorderFactory.createEmptyBorder(5, 7, 5, 8)
-                ));
-            } else {
-                row.setOpaque(index % 2 == 1);
-                row.setBackground(BookTheme.PAPER_ALT);
-                row.setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xDC, 0xD1, 0xBC, 110)),
-                        BorderFactory.createEmptyBorder(5, 10, 5, 8)
-                ));
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (zoneName == null) {
+                return;
             }
-            nameLbl.invalidate();
-            countBadge.invalidate();
-            row.invalidate();
-            return row;
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int w = getWidth();
+            int h = getHeight();
+
+            if (selected) {
+                g2.setColor(new Color(0xED, 0xE3, 0xD0, 185));
+                g2.fillRoundRect(2, 2, w - 6, h - 4, 7, 7);
+                g2.setColor(BookTheme.ACCENT_HABITAT);
+                g2.fillRoundRect(2, 5, 3, h - 10, 3, 3);
+            }
+
+            int jumlah = pusat.getZonaHabitat().getOrDefault(zoneName, List.of()).size();
+            String countStr = jumlah + " spesies";
+
+            g2.setFont(fontCount);
+            FontMetrics cntFm = g2.getFontMetrics();
+            int cntW = cntFm.stringWidth(countStr);
+            int cntX = w - 12 - cntW;
+
+            int textX = 12;
+            g2.setFont(fontName);
+            FontMetrics nameFm = g2.getFontMetrics();
+            String labelStr = fitText(nameFm, zoneName, Math.max(40, cntX - 10 - textX));
+            int labelW = nameFm.stringWidth(labelStr);
+
+            int baseY = (h + nameFm.getAscent() - nameFm.getDescent()) / 2;
+            g2.setColor(BookTheme.INK_PRIMARY);
+            g2.drawString(labelStr, textX, baseY);
+
+            drawDottedLeader(g2, textX + labelW + 7, cntX - 8, baseY);
+
+            g2.setFont(fontCount);
+            g2.setColor(BookTheme.ACCENT_HABITAT);
+            g2.drawString(countStr, cntX, baseY);
+
+            g2.dispose();
         }
     }
 }
