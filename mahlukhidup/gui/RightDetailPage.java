@@ -78,7 +78,7 @@ public class RightDetailPage extends JPanel {
         contentPanel = new ScrollableColumnPanel();
         contentPanel.setOpaque(false);
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
-        contentPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 4));
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 8));
 
         // 1. Taxonomy & Status Badges
         badgeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
@@ -90,13 +90,15 @@ public class RightDetailPage extends JPanel {
         badgeRow.add(statusBadge);
         contentPanel.add(badgeRow);
 
-        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(Box.createVerticalStrut(8));
 
         // 2. Judul Spesies & Nama Ilmiah
         namaLabel = new JLabel("Pilih Spesies");
         namaLabel.setFont(BookTheme.FONT_SPECIES_TITLE);
         namaLabel.setForeground(BookTheme.INK_PRIMARY);
         namaLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        namaLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        namaLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         contentPanel.add(namaLabel);
 
         contentPanel.add(Box.createVerticalStrut(2));
@@ -105,21 +107,25 @@ public class RightDetailPage extends JPanel {
         namaIlmiahLabel.setFont(BookTheme.FONT_SCIENTIFIC);
         namaIlmiahLabel.setForeground(BookTheme.INK_SECONDARY);
         namaIlmiahLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        namaIlmiahLabel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        namaIlmiahLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         contentPanel.add(namaIlmiahLabel);
 
-        contentPanel.add(Box.createVerticalStrut(10));
+        contentPanel.add(Box.createVerticalStrut(8));
         var divider1 = BookTheme.createDivider();
         divider1.setAlignmentX(Component.LEFT_ALIGNMENT);
         contentPanel.add(divider1);
-        contentPanel.add(Box.createVerticalStrut(12));
+        contentPanel.add(Box.createVerticalStrut(10));
 
         // 3. Profil Biologis Card
         JLabel profilTitle = new JLabel("Profil Biologis");
         profilTitle.setFont(BookTheme.FONT_SECTION);
         profilTitle.setForeground(BookTheme.INK_PRIMARY);
         profilTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        profilTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        profilTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         contentPanel.add(profilTitle);
-        contentPanel.add(Box.createVerticalStrut(6));
+        contentPanel.add(Box.createVerticalStrut(5));
 
         JPanel profilCard = createRoundedCard();
         profilCard.setLayout(new BorderLayout());
@@ -128,30 +134,34 @@ public class RightDetailPage extends JPanel {
         profilCard.add(faktaGridPanel, BorderLayout.CENTER);
         contentPanel.add(profilCard);
 
-        contentPanel.add(Box.createVerticalStrut(12));
+        contentPanel.add(Box.createVerticalStrut(10));
 
         // 4. Habitat Alami
-        JLabel habitatTitle = new JLabel("Habitat Alami (klik untuk lihat zona)");
+        JLabel habitatTitle = new JLabel("Habitat Alami (klik zona)");
         habitatTitle.setFont(BookTheme.FONT_SECTION);
         habitatTitle.setForeground(BookTheme.INK_PRIMARY);
         habitatTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        habitatTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        habitatTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         contentPanel.add(habitatTitle);
-        contentPanel.add(Box.createVerticalStrut(6));
+        contentPanel.add(Box.createVerticalStrut(5));
 
-        habitatWrapPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 6));
+        habitatWrapPanel = new JPanel(new WrapLayout(FlowLayout.LEFT, 6, 4));
         habitatWrapPanel.setOpaque(false);
         habitatWrapPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         contentPanel.add(habitatWrapPanel);
 
-        contentPanel.add(Box.createVerticalStrut(12));
+        contentPanel.add(Box.createVerticalStrut(10));
 
         // 5. Catatan Perilaku Biologis
         JLabel perilakuTitle = new JLabel("Catatan Perilaku Biologis");
         perilakuTitle.setFont(BookTheme.FONT_SECTION);
         perilakuTitle.setForeground(BookTheme.INK_PRIMARY);
         perilakuTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        perilakuTitle.setMaximumSize(new Dimension(Integer.MAX_VALUE, 22));
+        perilakuTitle.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         contentPanel.add(perilakuTitle);
-        contentPanel.add(Box.createVerticalStrut(6));
+        contentPanel.add(Box.createVerticalStrut(5));
 
         actionButtonsPanel = new JPanel(new GridLayout(0, 3, 6, 6));
         actionButtonsPanel.setOpaque(false);
@@ -201,10 +211,11 @@ public class RightDetailPage extends JPanel {
         scrollPane = BookTheme.wrapTransparentScroll(contentPanel);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Footer nomor halaman kanan
-        footerPageLabel = new JLabel("Ensiklopedia • Lembar Detail", SwingConstants.RIGHT);
+        // Footer nomor halaman kanan (padding kanan agar huruf miring Georgia tidak terpotong)
+        footerPageLabel = new JLabel("Ensiklopedia \u2022 Lembar Detail", SwingConstants.RIGHT);
         footerPageLabel.setFont(BookTheme.FONT_PAGE_NUM);
         footerPageLabel.setForeground(BookTheme.INK_MUTED);
+        footerPageLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 6));
         add(footerPageLabel, BorderLayout.SOUTH);
     }
 
@@ -287,75 +298,56 @@ public class RightDetailPage extends JPanel {
         faktaGridPanel.removeAll();
         int row = 0;
 
-        row = addFactRow(row, "Usia", NUM_FMT.format(mh.getUsia()) + " tahun",
-                "Berat", NUM_FMT.format(mh.getBerat()) + " kg");
+        row = addSingleFactRow(row, "Usia / Berat",
+                NUM_FMT.format(mh.getUsia()) + " tahun  \u2022  " + NUM_FMT.format(mh.getBerat()) + " kg");
 
         if (mh instanceof Hewan h) {
-            row = addFactRow(row, "Jenis Makanan", h.getJenisMakanan().name(),
-                    "Reproduksi", h.getJenisReproduksi().name());
+            row = addSingleFactRow(row, "Jenis Makanan", h.getJenisMakanan().name());
+            row = addSingleFactRow(row, "Jenis Reproduksi", h.getJenisReproduksi().name());
             if (h instanceof Aves aves) {
-                addFactRow(row, "Kemampuan Terbang",
-                        aves.isKemampuanTerbang() ? "Ya (Dapat Terbang)" : "Tidak Terbang",
-                        "", "");
+                addSingleFactRow(row, "Kemampuan Terbang",
+                        aves.isKemampuanTerbang() ? "Ya (Dapat Terbang)" : "Tidak Terbang");
             }
         } else if (mh instanceof Tumbuhan t) {
-            row = addFactRow(row, "Reproduksi", t.getJenisReproduksi().name(),
-                    "Pertumbuhan", t.getJenisPertumbuhan().name());
-            row = addFactRow(row, "Kebutuhan Air", t.getKebutuhanAir().name(),
-                    "Kebutuhan Cahaya", t.getKebutuhanCahaya().name());
+            row = addSingleFactRow(row, "Reproduksi", t.getJenisReproduksi().name());
+            row = addSingleFactRow(row, "Pertumbuhan", t.getJenisPertumbuhan().name());
+            row = addSingleFactRow(row, "Kebutuhan Air / Cahaya",
+                    t.getKebutuhanAir().name() + "  /  " + t.getKebutuhanCahaya().name());
             if (t instanceof Angiospermae ang) {
-                addFactRow(row, "Jenis Keping Biji", ang.getJenisKepingBiji().name(), "", "");
+                addSingleFactRow(row, "Jenis Keping Biji", ang.getJenisKepingBiji().name());
             } else if (t instanceof Gymnospermae gym) {
-                addFactRow(row, "Jenis Strobilus", gym.getJenisStrobilus().name(), "", "");
+                addSingleFactRow(row, "Jenis Strobilus", gym.getJenisStrobilus().name());
             } else if (t instanceof Lumut lum) {
-                addFactRow(row, "Pembuluh Angkut",
-                        lum.isMemilikiPembuluhAngkut() ? "Ada" : "Tidak Ada",
-                        "", "");
+                addSingleFactRow(row, "Pembuluh Angkut",
+                        lum.isMemilikiPembuluhAngkut() ? "Ada" : "Tidak Ada");
             }
         }
         faktaGridPanel.revalidate();
         faktaGridPanel.repaint();
     }
 
-    private int addFactRow(int row, String k1, String v1, String k2, String v2) {
+    private int addSingleFactRow(int row, String key, String value) {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridy = row;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(3, 4, 3, 12);
+        gbc.insets = new Insets(2, 4, 2, 10);
 
         gbc.gridx = 0;
         gbc.weightx = 0.0;
         gbc.fill = GridBagConstraints.NONE;
-        JLabel l1 = new JLabel(k1 + ":");
-        l1.setFont(BookTheme.FONT_SMALL);
-        l1.setForeground(BookTheme.INK_SECONDARY);
-        faktaGridPanel.add(l1, gbc);
+        JLabel kLbl = new JLabel(key + ":");
+        kLbl.setFont(BookTheme.FONT_SMALL);
+        kLbl.setForeground(BookTheme.INK_SECONDARY);
+        faktaGridPanel.add(kLbl, gbc);
 
         gbc.gridx = 1;
-        gbc.weightx = 0.5;
+        gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        JLabel val1 = new JLabel(v1);
-        val1.setFont(BookTheme.FONT_BODY_BOLD);
-        val1.setForeground(BookTheme.INK_PRIMARY);
-        faktaGridPanel.add(val1, gbc);
+        JLabel vLbl = new JLabel(value);
+        vLbl.setFont(BookTheme.FONT_BODY_BOLD);
+        vLbl.setForeground(BookTheme.INK_PRIMARY);
+        faktaGridPanel.add(vLbl, gbc);
 
-        if (!k2.isEmpty()) {
-            gbc.gridx = 2;
-            gbc.weightx = 0.0;
-            gbc.fill = GridBagConstraints.NONE;
-            JLabel l2 = new JLabel(k2 + ":");
-            l2.setFont(BookTheme.FONT_SMALL);
-            l2.setForeground(BookTheme.INK_SECONDARY);
-            faktaGridPanel.add(l2, gbc);
-
-            gbc.gridx = 3;
-            gbc.weightx = 0.5;
-            gbc.fill = GridBagConstraints.HORIZONTAL;
-            JLabel val2 = new JLabel(v2);
-            val2.setFont(BookTheme.FONT_BODY_BOLD);
-            val2.setForeground(BookTheme.INK_PRIMARY);
-            faktaGridPanel.add(val2, gbc);
-        }
         return row + 1;
     }
 

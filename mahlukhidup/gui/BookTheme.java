@@ -57,7 +57,7 @@ public final class BookTheme {
     public static final Color SELECTION_BG = new Color(0xED, 0xE3, 0xD0);
 
     // Typography
-    public static final Font FONT_BOOK_TITLE = new Font("Georgia", Font.BOLD, 20);
+    public static final Font FONT_BOOK_TITLE = new Font("Georgia", Font.BOLD, 18);
     public static final Font FONT_SPECIES_TITLE = new Font("Georgia", Font.BOLD, 22);
     public static final Font FONT_SCIENTIFIC = new Font("Georgia", Font.ITALIC, 14);
     public static final Font FONT_SECTION = new Font("Georgia", Font.BOLD, 13);
